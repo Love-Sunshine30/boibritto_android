@@ -491,7 +491,7 @@ return $default(_that.posts,_that.nextCursor);case _:
 @JsonSerializable()
 
 class _ForumPage implements ForumPage {
-  const _ForumPage({required List<Post> posts, @JsonKey(name: 'next_cursor') this.nextCursor}): _posts = posts;
+  const _ForumPage({required  List<Post> posts, @JsonKey(name: 'next_cursor') this.nextCursor}): _posts = posts;
   factory _ForumPage.fromJson(Map<String, dynamic> json) => _$ForumPageFromJson(json);
 
  final  List<Post> _posts;

@@ -7,14 +7,16 @@ import '../../../core/providers/dio_provider.dart';
 import 'messages_firestore_data_source.dart';
 import 'messages_local_data_source.dart';
 import 'messages_remote_data_source.dart';
+import 'thread_read_state_local_data_source.dart';
 import 'models/message.dart';
 import 'models/thread_summary.dart';
 
 class MessagesRepository {
-  MessagesRepository(this._remote, this._local, this._firestore);
+  MessagesRepository(this._remote, this._local, this._firestore, this._readState);
   final MessagesRemoteDataSource _remote;
   final MessagesLocalDataSource _local;
   final MessagesFirestoreDataSource _firestore;
+  final ThreadReadStateLocalDataSource _readState;
 
   Future<List<ThreadSummary>> getCachedThreads() => _local.getAll();
 
@@ -36,9 +38,12 @@ class MessagesRepository {
     }
   }
 
-  /// Not cache-first, not cached in Drift — Firestore's own offline
-  /// persistence already covers reading while offline (architecture §8, §10).
   Stream<List<Message>> watchMessages(int requestId) => _firestore.watchMessages(requestId);
+
+  /// See ThreadReadStates table's note — client-only approximation.
+  Future<Map<int, DateTime>> getReadStates() => _readState.getAll();
+
+  Future<void> markThreadViewed(int requestId) => _readState.markViewed(requestId);
 }
 
 final messagesRemoteDataSourceProvider = Provider<MessagesRemoteDataSource>((ref) {
@@ -53,10 +58,15 @@ final messagesFirestoreDataSourceProvider = Provider<MessagesFirestoreDataSource
   return MessagesFirestoreDataSource(FirebaseFirestore.instance);
 });
 
+final threadReadStateLocalDataSourceProvider = Provider<ThreadReadStateLocalDataSource>((ref) {
+  return ThreadReadStateLocalDataSource(ref.watch(databaseProvider));
+});
+
 final messagesRepositoryProvider = Provider<MessagesRepository>((ref) {
   return MessagesRepository(
     ref.watch(messagesRemoteDataSourceProvider),
     ref.watch(messagesLocalDataSourceProvider),
     ref.watch(messagesFirestoreDataSourceProvider),
+    ref.watch(threadReadStateLocalDataSourceProvider),
   );
 });

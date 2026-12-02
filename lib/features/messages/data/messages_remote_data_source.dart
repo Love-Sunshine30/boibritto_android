@@ -9,7 +9,8 @@ class MessagesRemoteDataSource {
 
   Future<List<ThreadSummary>> fetchThreads() async {
     final response = await _dio.get<Map<String, dynamic>>(ApiEndpoints.threads);
-    return (response.data!['data'] as List)
+    final threadList = response.data?['data'] as List? ?? []; 
+    return (threadList)
         .map((e) => ThreadSummary.fromJson(e as Map<String, dynamic>))
         .toList();
   }

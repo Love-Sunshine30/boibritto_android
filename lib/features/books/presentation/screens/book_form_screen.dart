@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../application/book_detail_controller.dart';
 import '../../application/book_form_controller.dart';
 import '../../data/models/book.dart';
+import '../widgets/book_genres.dart';
 
 class BookFormScreen extends ConsumerStatefulWidget {
   const BookFormScreen({super.key, this.editBookId});
@@ -22,18 +24,23 @@ class BookFormScreen extends ConsumerStatefulWidget {
 class _BookFormScreenState extends ConsumerState<BookFormScreen> {
   final _titleController = TextEditingController();
   final _authorController = TextEditingController();
-  final _genreController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _coverUrlController = TextEditingController();
+  String? _selectedGenre;
   bool _prefilled = false;
 
   bool get isEditing => widget.editBookId != null;
 
   @override
+  void initState() {
+    super.initState();
+    _coverUrlController.addListener(() => setState(() {})); // live preview
+  }
+
+  @override
   void dispose() {
     _titleController.dispose();
     _authorController.dispose();
-    _genreController.dispose();
     _descriptionController.dispose();
     _coverUrlController.dispose();
     super.dispose();
@@ -43,9 +50,9 @@ class _BookFormScreenState extends ConsumerState<BookFormScreen> {
     if (_prefilled) return;
     _titleController.text = book.title;
     _authorController.text = book.author;
-    _genreController.text = book.genre;
     _descriptionController.text = book.description;
     _coverUrlController.text = book.coverUrl;
+    _selectedGenre = kBookGenres.contains(book.genre) ? book.genre : null;
     _prefilled = true;
   }
 
@@ -60,14 +67,14 @@ class _BookFormScreenState extends ConsumerState<BookFormScreen> {
             widget.editBookId!,
             title: title,
             author: author,
-            genre: _genreController.text.trim(),
+            genre: _selectedGenre,
             description: _descriptionController.text.trim(),
             coverUrl: _coverUrlController.text.trim(),
           )
         : await controller.create(
             title: title,
             author: author,
-            genre: _genreController.text.trim().isEmpty ? null : _genreController.text.trim(),
+            genre: _selectedGenre,
             description: _descriptionController.text.trim().isEmpty
                 ? null
                 : _descriptionController.text.trim(),
@@ -102,15 +109,62 @@ class _BookFormScreenState extends ConsumerState<BookFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 3 / 4,
+                  child: _coverUrlController.text.trim().isEmpty
+                      ? Container(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.image_outlined,
+                            size: 40,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: _coverUrlController.text.trim(),
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) => Container(
+                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              size: 40,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(label: 'Cover image URL', controller: _coverUrlController),
+              const SizedBox(height: AppSpacing.md),
               AppTextField(label: 'Title', controller: _titleController),
               const SizedBox(height: AppSpacing.md),
               AppTextField(label: 'Author', controller: _authorController),
               const SizedBox(height: AppSpacing.md),
-              AppTextField(label: 'Genre', controller: _genreController),
+              Text('Genre', style: Theme.of(context).textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                children: kBookGenres.map((genre) {
+                  return ChoiceChip(
+                    label: Text(genre),
+                    selected: _selectedGenre == genre,
+                    onSelected: (selected) =>
+                        setState(() => _selectedGenre = selected ? genre : null),
+                  );
+                }).toList(),
+              ),
               const SizedBox(height: AppSpacing.md),
-              AppTextField(label: 'Description', controller: _descriptionController),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(label: 'Cover image URL', controller: _coverUrlController),
+              AppTextField(
+                label: 'Description',
+                controller: _descriptionController,
+                minLines: 3,
+                maxLines: 6,
+              ),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: isEditing ? 'Save changes' : 'List book',

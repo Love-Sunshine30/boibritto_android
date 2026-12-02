@@ -31,9 +31,10 @@ class ForumThreadState {
   }
 }
 
-/// Cache-first first page (architecture §8), cursor-paginated like the book
-/// feed (architecture §11.10). See this step's top-level note on the
-/// optimistic-Drift-vs-optimistic-state scoping decision.
+ForumThreadState? _currentOrNull(AsyncValue<ForumThreadState> value) {
+  return value.when(data: (v) => v, loading: () => null, error: (_, __) => null);
+}
+
 class ForumThreadController extends AsyncNotifier<ForumThreadState> {
   ForumThreadController(this.bookId);
   final int bookId;
@@ -48,10 +49,7 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
         try {
           final page = await repo.fetchFirstPage(bookId);
           if (ref.mounted) {
-            state = AsyncData(ForumThreadState(
-              posts: page.posts,
-              nextCursor: page.nextCursor,
-            ));
+            state = AsyncData(ForumThreadState(posts: page.posts, nextCursor: page.nextCursor));
           }
         } catch (_) {
           // keep serving cached data
@@ -65,14 +63,13 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
   }
 
   Future<void> loadMore() async {
-    final current = state.value;
+    final current = _currentOrNull(state);
     if (current == null || !current.hasMore || current.loadingMore) return;
 
     state = AsyncData(current.copyWith(loadingMore: true));
     try {
-      final page = await ref
-          .read(forumRepositoryProvider)
-          .fetchNextPage(bookId, current.nextCursor!);
+      final page =
+          await ref.read(forumRepositoryProvider).fetchNextPage(bookId, current.nextCursor!);
       state = AsyncData(
         current.copyWith(
           posts: [...current.posts, ...page.posts],
@@ -94,19 +91,14 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
     });
   }
 
-  /// Returns null on success, or the Failure on failure (state already
-  /// rolled back by the time this returns).
   Future<Failure?> createPost(String body) async {
-    final current = state.value;
+    final current = _currentOrNull(state);
     if (current == null) return const UnknownFailure();
 
     final ownProfile = await ref.read(ownProfileControllerProvider.future);
-    if (ownProfile.user.whatsappNumber == null) {
-      return const ForbiddenFailure();
-    }
 
     final optimistic = Post(
-      id: -DateTime.now().millisecondsSinceEpoch, // negative = clearly not a real server id
+      id: -DateTime.now().millisecondsSinceEpoch,
       bookId: bookId,
       userId: ownProfile.user.id,
       userName: ownProfile.user.name,
@@ -118,7 +110,7 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
 
     try {
       final real = await ref.read(forumRepositoryProvider).create(bookId, body);
-      final latest = state.value ?? current;
+      final latest = _currentOrNull(state) ?? current;
       state = AsyncData(
         latest.copyWith(
           posts: [for (final p in latest.posts) if (p.id != optimistic.id) p, real],
@@ -126,18 +118,16 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
       );
       return null;
     } catch (e) {
-      final latest = state.value ?? current;
+      final latest = _currentOrNull(state) ?? current;
       state = AsyncData(
-        latest.copyWith(
-          posts: latest.posts.where((p) => p.id != optimistic.id).toList(),
-        ),
+        latest.copyWith(posts: latest.posts.where((p) => p.id != optimistic.id).toList()),
       );
       return Failure.from(e);
     }
   }
 
   Future<Failure?> editPost(int postId, String body) async {
-    final current = state.value;
+    final current = _currentOrNull(state);
     if (current == null) return const UnknownFailure();
     final original = current.posts.firstWhere((p) => p.id == postId);
 
@@ -152,15 +142,13 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
 
     try {
       final real = await ref.read(forumRepositoryProvider).update(postId, body);
-      final latest = state.value ?? current;
+      final latest = _currentOrNull(state) ?? current;
       state = AsyncData(
-        latest.copyWith(
-          posts: [for (final p in latest.posts) if (p.id == postId) real else p],
-        ),
+        latest.copyWith(posts: [for (final p in latest.posts) if (p.id == postId) real else p]),
       );
       return null;
     } catch (e) {
-      final latest = state.value ?? current;
+      final latest = _currentOrNull(state) ?? current;
       state = AsyncData(
         latest.copyWith(
           posts: [for (final p in latest.posts) if (p.id == postId) original else p],
@@ -171,24 +159,19 @@ class ForumThreadController extends AsyncNotifier<ForumThreadState> {
   }
 
   Future<Failure?> deletePost(int postId) async {
-    final current = state.value;
+    final current = _currentOrNull(state);
     if (current == null) return const UnknownFailure();
     final removed = current.posts.firstWhere((p) => p.id == postId);
     final index = current.posts.indexOf(removed);
 
-    state = AsyncData(
-      current.copyWith(
-        posts: current.posts.where((p) => p.id != postId).toList(),
-      ),
-    );
+    state = AsyncData(current.copyWith(posts: current.posts.where((p) => p.id != postId).toList()));
 
     try {
       await ref.read(forumRepositoryProvider).delete(postId);
       return null;
     } catch (e) {
-      final latest = state.value ?? current;
-      final restored = [...latest.posts]
-        ..insert(index.clamp(0, latest.posts.length), removed);
+      final latest = _currentOrNull(state) ?? current;
+      final restored = [...latest.posts]..insert(index.clamp(0, latest.posts.length), removed);
       state = AsyncData(latest.copyWith(posts: restored));
       return Failure.from(e);
     }

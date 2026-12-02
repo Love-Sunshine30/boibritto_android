@@ -2,9 +2,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../../app/router/routes.dart';
 
-/// Maps a push payload straight to a go_router path — tapping a
-/// notification and navigating in-app land on the exact same screen
-/// (architecture §4, §10).
+/// Maps a push payload straight to a go_router path. `type` values here
+/// are the backend's actual `push.Payload.Data["type"]` strings, confirmed
+/// directly against MessageNotifier/RequestNotifier's call sites — not
+/// guessed from the architecture doc's placeholder names.
 class NotificationRouter {
   const NotificationRouter();
 
@@ -14,10 +15,11 @@ class NotificationRouter {
     if (requestId == null) return null;
 
     switch (type) {
-      case 'message':
+      case 'new_message':
         return AppRoutes.threadDetail(int.parse(requestId));
-      case 'request_status':
-      case 'handoff_confirmed':
+      case 'new_request':
+      case 'handoff_confirmation_needed':
+      case 'request_update':
         return AppRoutes.requestDetail(int.parse(requestId));
       default:
         return null;

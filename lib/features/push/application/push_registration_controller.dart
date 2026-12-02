@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/firebase_providers.dart';
@@ -13,13 +14,34 @@ class PushRegistrationController {
   PushRegistrationController(this._ref);
   final Ref _ref;
 
+  // Guards against overlapping subscribe calls if the token rotates
+  // while a previous subscribe is still in flight.
+  bool _subscribing = false;
+
   Future<void> register() async {
     try {
       final fcm = _ref.read(fcmServiceProvider);
       await fcm.requestPermission();
+
+      // Listen for FCM token rotation ONCE per app run, not once per
+      // register() call — register() runs on every login and every
+      // app-resume.
+      _tokenRefreshListener ??= fcm.onTokenRefresh.listen((newToken) {
+        _subscribe(newToken);
+      });
+
       final token = await fcm.getToken();
       if (token == null) return;
+      await _subscribe(token);
+    } catch (_) {
+      // Best-effort — a failed push registration shouldn't block sign-in.
+    }
+  }
 
+  Future<void> _subscribe(String token) async {
+    if (_subscribing) return;
+    _subscribing = true;
+    try {
       final storage = _ref.read(tokenStorageProvider);
       final cached = await storage.readCachedFcmToken();
       if (cached == token) return; // already registered with this token
@@ -27,9 +49,13 @@ class PushRegistrationController {
       await _ref.read(pushRepositoryProvider).subscribe(token);
       await storage.writeCachedFcmToken(token);
     } catch (_) {
-      // Best-effort — a failed push registration shouldn't block sign-in.
+      // Best-effort — will retry on next register()/rotation.
+    } finally {
+      _subscribing = false;
     }
   }
+
+  StreamSubscription<String>? _tokenRefreshListener;
 
   Future<void> unregister() async {
     final storage = _ref.read(tokenStorageProvider);

@@ -65,4 +65,6 @@ class BooksLocalDataSource {
     return (_db.update(_db.books)..where((t) => t.id.equals(bookId)))
         .write(BooksCompanion(available: Value(available)));
   }
+
+  Future<void> deleteAll() => _db.delete(_db.books).go();
 }

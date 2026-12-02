@@ -1,10 +1,12 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/routes.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../profile/application/own_profile_controller.dart';
+import '../widgets/book_card.dart';
+import '../widgets/book_grid_delegate.dart';
 
 class MyShelfScreen extends ConsumerWidget {
   const MyShelfScreen({super.key});
@@ -24,23 +26,19 @@ class MyShelfScreen extends ConsumerWidget {
           }
           return RefreshIndicator(
             onRefresh: () => ref.read(ownProfileControllerProvider.notifier).refresh(),
-            child: ListView.builder(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              gridDelegate: bookGridDelegate,
               itemCount: profile.books.length,
               itemBuilder: (context, index) {
                 final book = profile.books[index];
-                return ListTile(
-                  leading: SizedBox(
-                    width: 40,
-                    height: 56,
-                    child: CachedNetworkImage(
-                      imageUrl: book.coverUrl,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) => const Icon(Icons.menu_book),
-                    ),
-                  ),
-                  title: Text(book.title),
-                  subtitle: Text(book.author),
-                  trailing: Text(book.available ? 'Available' : 'On loan'),
+                return BookCard(
+                  title: book.title,
+                  author: book.author,
+                  coverUrl: book.coverUrl,
+                  ownerId: profile.user.id,
+                  ownerName: profile.user.name,
+                  available: book.available,
                   onTap: () => context.push(AppRoutes.bookDetail(book.id)),
                 );
               },

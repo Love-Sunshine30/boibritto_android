@@ -37,10 +37,12 @@ class BookFeedState {
   }
 }
 
-/// Feed: search + genre filter + infinite scroll (architecture §11.2).
-/// See this feature's top-level note — the first page is cache-first via
-/// BooksRepository's Drift-backed row cache; `loadMore` and any filter
-/// change always go to network.
+/// Sentinel distinguishing "genre not passed" from "genre explicitly
+/// cleared to null" — `??` alone can't tell those apart, which was the
+/// actual bug: selecting "All" (genre: null) was silently falling back to
+/// the previously-selected genre instead of clearing it.
+const _unset = Object();
+
 class BookFeedController extends AsyncNotifier<BookFeedState> {
   @override
   Future<BookFeedState> build() async {
@@ -54,10 +56,10 @@ class BookFeedController extends AsyncNotifier<BookFeedState> {
 
   Future<void> refresh() => _reload();
 
-  Future<void> _reload({String? query, String? genre}) async {
-    final current = state.asData?.value;
+  Future<void> _reload({String? query, Object? genre = _unset}) async {
+    final current = state.when(data: (s) => s, loading: () => null, error: (_, __) => null);
     final effectiveQuery = query ?? current?.query ?? '';
-    final effectiveGenre = genre ?? current?.genre;
+    final effectiveGenre = identical(genre, _unset) ? current?.genre : genre as String?;
 
     // ignore: invalid_use_of_internal_member
     state = const AsyncLoading<BookFeedState>().copyWithPrevious(state);
@@ -76,7 +78,7 @@ class BookFeedController extends AsyncNotifier<BookFeedState> {
   }
 
   Future<void> loadMore() async {
-    final current = state.asData?.value;
+    final current = state.when(data: (s) => s, loading: () => null, error: (_, __) => null);
     if (current == null || !current.hasMore || current.loadingMore) return;
 
     state = AsyncData(current.copyWith(loadingMore: true));

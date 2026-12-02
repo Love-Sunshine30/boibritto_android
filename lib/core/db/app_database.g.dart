@@ -1291,6 +1291,16 @@ class $ThreadSummariesTable extends ThreadSummaries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _otherParticipantIdMeta =
+      const VerificationMeta('otherParticipantId');
+  @override
+  late final GeneratedColumn<int> otherParticipantId = GeneratedColumn<int>(
+    'other_participant_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _otherParticipantNameMeta =
       const VerificationMeta('otherParticipantName');
   @override
@@ -1329,6 +1339,7 @@ class $ThreadSummariesTable extends ThreadSummaries
   List<GeneratedColumn> get $columns => [
     requestId,
     bookTitle,
+    otherParticipantId,
     otherParticipantName,
     lastMessagePreview,
     lastMessageAt,
@@ -1358,6 +1369,17 @@ class $ThreadSummariesTable extends ThreadSummaries
       );
     } else if (isInserting) {
       context.missing(_bookTitleMeta);
+    }
+    if (data.containsKey('other_participant_id')) {
+      context.handle(
+        _otherParticipantIdMeta,
+        otherParticipantId.isAcceptableOrUnknown(
+          data['other_participant_id']!,
+          _otherParticipantIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_otherParticipantIdMeta);
     }
     if (data.containsKey('other_participant_name')) {
       context.handle(
@@ -1407,6 +1429,10 @@ class $ThreadSummariesTable extends ThreadSummaries
         DriftSqlType.string,
         data['${effectivePrefix}book_title'],
       )!,
+      otherParticipantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}other_participant_id'],
+      )!,
       otherParticipantName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}other_participant_name'],
@@ -1432,12 +1458,14 @@ class ThreadSummaryRow extends DataClass
     implements Insertable<ThreadSummaryRow> {
   final int requestId;
   final String bookTitle;
+  final int otherParticipantId;
   final String? otherParticipantName;
   final String lastMessagePreview;
   final DateTime lastMessageAt;
   const ThreadSummaryRow({
     required this.requestId,
     required this.bookTitle,
+    required this.otherParticipantId,
     this.otherParticipantName,
     required this.lastMessagePreview,
     required this.lastMessageAt,
@@ -1447,6 +1475,7 @@ class ThreadSummaryRow extends DataClass
     final map = <String, Expression>{};
     map['request_id'] = Variable<int>(requestId);
     map['book_title'] = Variable<String>(bookTitle);
+    map['other_participant_id'] = Variable<int>(otherParticipantId);
     if (!nullToAbsent || otherParticipantName != null) {
       map['other_participant_name'] = Variable<String>(otherParticipantName);
     }
@@ -1459,6 +1488,7 @@ class ThreadSummaryRow extends DataClass
     return ThreadSummariesCompanion(
       requestId: Value(requestId),
       bookTitle: Value(bookTitle),
+      otherParticipantId: Value(otherParticipantId),
       otherParticipantName: otherParticipantName == null && nullToAbsent
           ? const Value.absent()
           : Value(otherParticipantName),
@@ -1475,6 +1505,7 @@ class ThreadSummaryRow extends DataClass
     return ThreadSummaryRow(
       requestId: serializer.fromJson<int>(json['requestId']),
       bookTitle: serializer.fromJson<String>(json['bookTitle']),
+      otherParticipantId: serializer.fromJson<int>(json['otherParticipantId']),
       otherParticipantName: serializer.fromJson<String?>(
         json['otherParticipantName'],
       ),
@@ -1490,6 +1521,7 @@ class ThreadSummaryRow extends DataClass
     return <String, dynamic>{
       'requestId': serializer.toJson<int>(requestId),
       'bookTitle': serializer.toJson<String>(bookTitle),
+      'otherParticipantId': serializer.toJson<int>(otherParticipantId),
       'otherParticipantName': serializer.toJson<String?>(otherParticipantName),
       'lastMessagePreview': serializer.toJson<String>(lastMessagePreview),
       'lastMessageAt': serializer.toJson<DateTime>(lastMessageAt),
@@ -1499,12 +1531,14 @@ class ThreadSummaryRow extends DataClass
   ThreadSummaryRow copyWith({
     int? requestId,
     String? bookTitle,
+    int? otherParticipantId,
     Value<String?> otherParticipantName = const Value.absent(),
     String? lastMessagePreview,
     DateTime? lastMessageAt,
   }) => ThreadSummaryRow(
     requestId: requestId ?? this.requestId,
     bookTitle: bookTitle ?? this.bookTitle,
+    otherParticipantId: otherParticipantId ?? this.otherParticipantId,
     otherParticipantName: otherParticipantName.present
         ? otherParticipantName.value
         : this.otherParticipantName,
@@ -1515,6 +1549,9 @@ class ThreadSummaryRow extends DataClass
     return ThreadSummaryRow(
       requestId: data.requestId.present ? data.requestId.value : this.requestId,
       bookTitle: data.bookTitle.present ? data.bookTitle.value : this.bookTitle,
+      otherParticipantId: data.otherParticipantId.present
+          ? data.otherParticipantId.value
+          : this.otherParticipantId,
       otherParticipantName: data.otherParticipantName.present
           ? data.otherParticipantName.value
           : this.otherParticipantName,
@@ -1532,6 +1569,7 @@ class ThreadSummaryRow extends DataClass
     return (StringBuffer('ThreadSummaryRow(')
           ..write('requestId: $requestId, ')
           ..write('bookTitle: $bookTitle, ')
+          ..write('otherParticipantId: $otherParticipantId, ')
           ..write('otherParticipantName: $otherParticipantName, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
           ..write('lastMessageAt: $lastMessageAt')
@@ -1543,6 +1581,7 @@ class ThreadSummaryRow extends DataClass
   int get hashCode => Object.hash(
     requestId,
     bookTitle,
+    otherParticipantId,
     otherParticipantName,
     lastMessagePreview,
     lastMessageAt,
@@ -1553,6 +1592,7 @@ class ThreadSummaryRow extends DataClass
       (other is ThreadSummaryRow &&
           other.requestId == this.requestId &&
           other.bookTitle == this.bookTitle &&
+          other.otherParticipantId == this.otherParticipantId &&
           other.otherParticipantName == this.otherParticipantName &&
           other.lastMessagePreview == this.lastMessagePreview &&
           other.lastMessageAt == this.lastMessageAt);
@@ -1561,12 +1601,14 @@ class ThreadSummaryRow extends DataClass
 class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
   final Value<int> requestId;
   final Value<String> bookTitle;
+  final Value<int> otherParticipantId;
   final Value<String?> otherParticipantName;
   final Value<String> lastMessagePreview;
   final Value<DateTime> lastMessageAt;
   const ThreadSummariesCompanion({
     this.requestId = const Value.absent(),
     this.bookTitle = const Value.absent(),
+    this.otherParticipantId = const Value.absent(),
     this.otherParticipantName = const Value.absent(),
     this.lastMessagePreview = const Value.absent(),
     this.lastMessageAt = const Value.absent(),
@@ -1574,15 +1616,18 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
   ThreadSummariesCompanion.insert({
     this.requestId = const Value.absent(),
     required String bookTitle,
+    required int otherParticipantId,
     this.otherParticipantName = const Value.absent(),
     required String lastMessagePreview,
     required DateTime lastMessageAt,
   }) : bookTitle = Value(bookTitle),
+       otherParticipantId = Value(otherParticipantId),
        lastMessagePreview = Value(lastMessagePreview),
        lastMessageAt = Value(lastMessageAt);
   static Insertable<ThreadSummaryRow> custom({
     Expression<int>? requestId,
     Expression<String>? bookTitle,
+    Expression<int>? otherParticipantId,
     Expression<String>? otherParticipantName,
     Expression<String>? lastMessagePreview,
     Expression<DateTime>? lastMessageAt,
@@ -1590,6 +1635,8 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     return RawValuesInsertable({
       if (requestId != null) 'request_id': requestId,
       if (bookTitle != null) 'book_title': bookTitle,
+      if (otherParticipantId != null)
+        'other_participant_id': otherParticipantId,
       if (otherParticipantName != null)
         'other_participant_name': otherParticipantName,
       if (lastMessagePreview != null)
@@ -1601,6 +1648,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
   ThreadSummariesCompanion copyWith({
     Value<int>? requestId,
     Value<String>? bookTitle,
+    Value<int>? otherParticipantId,
     Value<String?>? otherParticipantName,
     Value<String>? lastMessagePreview,
     Value<DateTime>? lastMessageAt,
@@ -1608,6 +1656,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     return ThreadSummariesCompanion(
       requestId: requestId ?? this.requestId,
       bookTitle: bookTitle ?? this.bookTitle,
+      otherParticipantId: otherParticipantId ?? this.otherParticipantId,
       otherParticipantName: otherParticipantName ?? this.otherParticipantName,
       lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
       lastMessageAt: lastMessageAt ?? this.lastMessageAt,
@@ -1622,6 +1671,9 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     }
     if (bookTitle.present) {
       map['book_title'] = Variable<String>(bookTitle.value);
+    }
+    if (otherParticipantId.present) {
+      map['other_participant_id'] = Variable<int>(otherParticipantId.value);
     }
     if (otherParticipantName.present) {
       map['other_participant_name'] = Variable<String>(
@@ -1642,6 +1694,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     return (StringBuffer('ThreadSummariesCompanion(')
           ..write('requestId: $requestId, ')
           ..write('bookTitle: $bookTitle, ')
+          ..write('otherParticipantId: $otherParticipantId, ')
           ..write('otherParticipantName: $otherParticipantName, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
           ..write('lastMessageAt: $lastMessageAt')
@@ -2088,6 +2141,625 @@ class ForumPostsCompanion extends UpdateCompanion<ForumPostRow> {
   }
 }
 
+class $ProfilesTable extends Profiles
+    with TableInfo<$ProfilesTable, ProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _whatsappNumberMeta = const VerificationMeta(
+    'whatsappNumber',
+  );
+  @override
+  late final GeneratedColumn<String> whatsappNumber = GeneratedColumn<String>(
+    'whatsapp_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastActiveAtMeta = const VerificationMeta(
+    'lastActiveAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastActiveAt = GeneratedColumn<DateTime>(
+    'last_active_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    email,
+    whatsappNumber,
+    lastActiveAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProfileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emailMeta);
+    }
+    if (data.containsKey('whatsapp_number')) {
+      context.handle(
+        _whatsappNumberMeta,
+        whatsappNumber.isAcceptableOrUnknown(
+          data['whatsapp_number']!,
+          _whatsappNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_active_at')) {
+      context.handle(
+        _lastActiveAtMeta,
+        lastActiveAt.isAcceptableOrUnknown(
+          data['last_active_at']!,
+          _lastActiveAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      )!,
+      whatsappNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}whatsapp_number'],
+      ),
+      lastActiveAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_active_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProfilesTable createAlias(String alias) {
+    return $ProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class ProfileRow extends DataClass implements Insertable<ProfileRow> {
+  final int id;
+  final String name;
+  final String email;
+  final String? whatsappNumber;
+  final DateTime? lastActiveAt;
+  final DateTime createdAt;
+  const ProfileRow({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.whatsappNumber,
+    this.lastActiveAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['email'] = Variable<String>(email);
+    if (!nullToAbsent || whatsappNumber != null) {
+      map['whatsapp_number'] = Variable<String>(whatsappNumber);
+    }
+    if (!nullToAbsent || lastActiveAt != null) {
+      map['last_active_at'] = Variable<DateTime>(lastActiveAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilesCompanion(
+      id: Value(id),
+      name: Value(name),
+      email: Value(email),
+      whatsappNumber: whatsappNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whatsappNumber),
+      lastActiveAt: lastActiveAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastActiveAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ProfileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      email: serializer.fromJson<String>(json['email']),
+      whatsappNumber: serializer.fromJson<String?>(json['whatsappNumber']),
+      lastActiveAt: serializer.fromJson<DateTime?>(json['lastActiveAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'email': serializer.toJson<String>(email),
+      'whatsappNumber': serializer.toJson<String?>(whatsappNumber),
+      'lastActiveAt': serializer.toJson<DateTime?>(lastActiveAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ProfileRow copyWith({
+    int? id,
+    String? name,
+    String? email,
+    Value<String?> whatsappNumber = const Value.absent(),
+    Value<DateTime?> lastActiveAt = const Value.absent(),
+    DateTime? createdAt,
+  }) => ProfileRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    email: email ?? this.email,
+    whatsappNumber: whatsappNumber.present
+        ? whatsappNumber.value
+        : this.whatsappNumber,
+    lastActiveAt: lastActiveAt.present ? lastActiveAt.value : this.lastActiveAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ProfileRow copyWithCompanion(ProfilesCompanion data) {
+    return ProfileRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      email: data.email.present ? data.email.value : this.email,
+      whatsappNumber: data.whatsappNumber.present
+          ? data.whatsappNumber.value
+          : this.whatsappNumber,
+      lastActiveAt: data.lastActiveAt.present
+          ? data.lastActiveAt.value
+          : this.lastActiveAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('email: $email, ')
+          ..write('whatsappNumber: $whatsappNumber, ')
+          ..write('lastActiveAt: $lastActiveAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, email, whatsappNumber, lastActiveAt, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.email == this.email &&
+          other.whatsappNumber == this.whatsappNumber &&
+          other.lastActiveAt == this.lastActiveAt &&
+          other.createdAt == this.createdAt);
+}
+
+class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> email;
+  final Value<String?> whatsappNumber;
+  final Value<DateTime?> lastActiveAt;
+  final Value<DateTime> createdAt;
+  const ProfilesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.email = const Value.absent(),
+    this.whatsappNumber = const Value.absent(),
+    this.lastActiveAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ProfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String email,
+    this.whatsappNumber = const Value.absent(),
+    this.lastActiveAt = const Value.absent(),
+    required DateTime createdAt,
+  }) : name = Value(name),
+       email = Value(email),
+       createdAt = Value(createdAt);
+  static Insertable<ProfileRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? email,
+    Expression<String>? whatsappNumber,
+    Expression<DateTime>? lastActiveAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (email != null) 'email': email,
+      if (whatsappNumber != null) 'whatsapp_number': whatsappNumber,
+      if (lastActiveAt != null) 'last_active_at': lastActiveAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? email,
+    Value<String?>? whatsappNumber,
+    Value<DateTime?>? lastActiveAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return ProfilesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      whatsappNumber: whatsappNumber ?? this.whatsappNumber,
+      lastActiveAt: lastActiveAt ?? this.lastActiveAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (whatsappNumber.present) {
+      map['whatsapp_number'] = Variable<String>(whatsappNumber.value);
+    }
+    if (lastActiveAt.present) {
+      map['last_active_at'] = Variable<DateTime>(lastActiveAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('email: $email, ')
+          ..write('whatsappNumber: $whatsappNumber, ')
+          ..write('lastActiveAt: $lastActiveAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ThreadReadStatesTable extends ThreadReadStates
+    with TableInfo<$ThreadReadStatesTable, ThreadReadStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ThreadReadStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _requestIdMeta = const VerificationMeta(
+    'requestId',
+  );
+  @override
+  late final GeneratedColumn<int> requestId = GeneratedColumn<int>(
+    'request_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastViewedAtMeta = const VerificationMeta(
+    'lastViewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastViewedAt = GeneratedColumn<DateTime>(
+    'last_viewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [requestId, lastViewedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'thread_read_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ThreadReadStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('request_id')) {
+      context.handle(
+        _requestIdMeta,
+        requestId.isAcceptableOrUnknown(data['request_id']!, _requestIdMeta),
+      );
+    }
+    if (data.containsKey('last_viewed_at')) {
+      context.handle(
+        _lastViewedAtMeta,
+        lastViewedAt.isAcceptableOrUnknown(
+          data['last_viewed_at']!,
+          _lastViewedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastViewedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {requestId};
+  @override
+  ThreadReadStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ThreadReadStateRow(
+      requestId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}request_id'],
+      )!,
+      lastViewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_viewed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ThreadReadStatesTable createAlias(String alias) {
+    return $ThreadReadStatesTable(attachedDatabase, alias);
+  }
+}
+
+class ThreadReadStateRow extends DataClass
+    implements Insertable<ThreadReadStateRow> {
+  final int requestId;
+  final DateTime lastViewedAt;
+  const ThreadReadStateRow({
+    required this.requestId,
+    required this.lastViewedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['request_id'] = Variable<int>(requestId);
+    map['last_viewed_at'] = Variable<DateTime>(lastViewedAt);
+    return map;
+  }
+
+  ThreadReadStatesCompanion toCompanion(bool nullToAbsent) {
+    return ThreadReadStatesCompanion(
+      requestId: Value(requestId),
+      lastViewedAt: Value(lastViewedAt),
+    );
+  }
+
+  factory ThreadReadStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ThreadReadStateRow(
+      requestId: serializer.fromJson<int>(json['requestId']),
+      lastViewedAt: serializer.fromJson<DateTime>(json['lastViewedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'requestId': serializer.toJson<int>(requestId),
+      'lastViewedAt': serializer.toJson<DateTime>(lastViewedAt),
+    };
+  }
+
+  ThreadReadStateRow copyWith({int? requestId, DateTime? lastViewedAt}) =>
+      ThreadReadStateRow(
+        requestId: requestId ?? this.requestId,
+        lastViewedAt: lastViewedAt ?? this.lastViewedAt,
+      );
+  ThreadReadStateRow copyWithCompanion(ThreadReadStatesCompanion data) {
+    return ThreadReadStateRow(
+      requestId: data.requestId.present ? data.requestId.value : this.requestId,
+      lastViewedAt: data.lastViewedAt.present
+          ? data.lastViewedAt.value
+          : this.lastViewedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ThreadReadStateRow(')
+          ..write('requestId: $requestId, ')
+          ..write('lastViewedAt: $lastViewedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(requestId, lastViewedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ThreadReadStateRow &&
+          other.requestId == this.requestId &&
+          other.lastViewedAt == this.lastViewedAt);
+}
+
+class ThreadReadStatesCompanion extends UpdateCompanion<ThreadReadStateRow> {
+  final Value<int> requestId;
+  final Value<DateTime> lastViewedAt;
+  const ThreadReadStatesCompanion({
+    this.requestId = const Value.absent(),
+    this.lastViewedAt = const Value.absent(),
+  });
+  ThreadReadStatesCompanion.insert({
+    this.requestId = const Value.absent(),
+    required DateTime lastViewedAt,
+  }) : lastViewedAt = Value(lastViewedAt);
+  static Insertable<ThreadReadStateRow> custom({
+    Expression<int>? requestId,
+    Expression<DateTime>? lastViewedAt,
+  }) {
+    return RawValuesInsertable({
+      if (requestId != null) 'request_id': requestId,
+      if (lastViewedAt != null) 'last_viewed_at': lastViewedAt,
+    });
+  }
+
+  ThreadReadStatesCompanion copyWith({
+    Value<int>? requestId,
+    Value<DateTime>? lastViewedAt,
+  }) {
+    return ThreadReadStatesCompanion(
+      requestId: requestId ?? this.requestId,
+      lastViewedAt: lastViewedAt ?? this.lastViewedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (requestId.present) {
+      map['request_id'] = Variable<int>(requestId.value);
+    }
+    if (lastViewedAt.present) {
+      map['last_viewed_at'] = Variable<DateTime>(lastViewedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ThreadReadStatesCompanion(')
+          ..write('requestId: $requestId, ')
+          ..write('lastViewedAt: $lastViewedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2097,6 +2769,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $ForumPostsTable forumPosts = $ForumPostsTable(this);
+  late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $ThreadReadStatesTable threadReadStates = $ThreadReadStatesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2106,6 +2782,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     requests,
     threadSummaries,
     forumPosts,
+    profiles,
+    threadReadStates,
   ];
 }
 
@@ -2713,6 +3391,7 @@ typedef $$ThreadSummariesTableCreateCompanionBuilder =
     ThreadSummariesCompanion Function({
       Value<int> requestId,
       required String bookTitle,
+      required int otherParticipantId,
       Value<String?> otherParticipantName,
       required String lastMessagePreview,
       required DateTime lastMessageAt,
@@ -2721,6 +3400,7 @@ typedef $$ThreadSummariesTableUpdateCompanionBuilder =
     ThreadSummariesCompanion Function({
       Value<int> requestId,
       Value<String> bookTitle,
+      Value<int> otherParticipantId,
       Value<String?> otherParticipantName,
       Value<String> lastMessagePreview,
       Value<DateTime> lastMessageAt,
@@ -2742,6 +3422,11 @@ class $$ThreadSummariesTableFilterComposer
 
   ColumnFilters<String> get bookTitle => $composableBuilder(
     column: $table.bookTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get otherParticipantId => $composableBuilder(
+    column: $table.otherParticipantId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2780,6 +3465,11 @@ class $$ThreadSummariesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get otherParticipantId => $composableBuilder(
+    column: $table.otherParticipantId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get otherParticipantName => $composableBuilder(
     column: $table.otherParticipantName,
     builder: (column) => ColumnOrderings(column),
@@ -2810,6 +3500,11 @@ class $$ThreadSummariesTableAnnotationComposer
 
   GeneratedColumn<String> get bookTitle =>
       $composableBuilder(column: $table.bookTitle, builder: (column) => column);
+
+  GeneratedColumn<int> get otherParticipantId => $composableBuilder(
+    column: $table.otherParticipantId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get otherParticipantName => $composableBuilder(
     column: $table.otherParticipantName,
@@ -2866,12 +3561,14 @@ class $$ThreadSummariesTableTableManager
               ({
                 Value<int> requestId = const Value.absent(),
                 Value<String> bookTitle = const Value.absent(),
+                Value<int> otherParticipantId = const Value.absent(),
                 Value<String?> otherParticipantName = const Value.absent(),
                 Value<String> lastMessagePreview = const Value.absent(),
                 Value<DateTime> lastMessageAt = const Value.absent(),
               }) => ThreadSummariesCompanion(
                 requestId: requestId,
                 bookTitle: bookTitle,
+                otherParticipantId: otherParticipantId,
                 otherParticipantName: otherParticipantName,
                 lastMessagePreview: lastMessagePreview,
                 lastMessageAt: lastMessageAt,
@@ -2880,12 +3577,14 @@ class $$ThreadSummariesTableTableManager
               ({
                 Value<int> requestId = const Value.absent(),
                 required String bookTitle,
+                required int otherParticipantId,
                 Value<String?> otherParticipantName = const Value.absent(),
                 required String lastMessagePreview,
                 required DateTime lastMessageAt,
               }) => ThreadSummariesCompanion.insert(
                 requestId: requestId,
                 bookTitle: bookTitle,
+                otherParticipantId: otherParticipantId,
                 otherParticipantName: otherParticipantName,
                 lastMessagePreview: lastMessagePreview,
                 lastMessageAt: lastMessageAt,
@@ -3147,6 +3846,369 @@ typedef $$ForumPostsTableProcessedTableManager =
       ForumPostRow,
       PrefetchHooks Function()
     >;
+typedef $$ProfilesTableCreateCompanionBuilder =
+    ProfilesCompanion Function({
+      Value<int> id,
+      required String name,
+      required String email,
+      Value<String?> whatsappNumber,
+      Value<DateTime?> lastActiveAt,
+      required DateTime createdAt,
+    });
+typedef $$ProfilesTableUpdateCompanionBuilder =
+    ProfilesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> email,
+      Value<String?> whatsappNumber,
+      Value<DateTime?> lastActiveAt,
+      Value<DateTime> createdAt,
+    });
+
+class $$ProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfilesTable> {
+  $$ProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get whatsappNumber => $composableBuilder(
+    column: $table.whatsappNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastActiveAt => $composableBuilder(
+    column: $table.lastActiveAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfilesTable> {
+  $$ProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get whatsappNumber => $composableBuilder(
+    column: $table.whatsappNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastActiveAt => $composableBuilder(
+    column: $table.lastActiveAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfilesTable> {
+  $$ProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get whatsappNumber => $composableBuilder(
+    column: $table.whatsappNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastActiveAt => $composableBuilder(
+    column: $table.lastActiveAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfilesTable,
+          ProfileRow,
+          $$ProfilesTableFilterComposer,
+          $$ProfilesTableOrderingComposer,
+          $$ProfilesTableAnnotationComposer,
+          $$ProfilesTableCreateCompanionBuilder,
+          $$ProfilesTableUpdateCompanionBuilder,
+          (
+            ProfileRow,
+            BaseReferences<_$AppDatabase, $ProfilesTable, ProfileRow>,
+          ),
+          ProfileRow,
+          PrefetchHooks Function()
+        > {
+  $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<String?> whatsappNumber = const Value.absent(),
+                Value<DateTime?> lastActiveAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ProfilesCompanion(
+                id: id,
+                name: name,
+                email: email,
+                whatsappNumber: whatsappNumber,
+                lastActiveAt: lastActiveAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String email,
+                Value<String?> whatsappNumber = const Value.absent(),
+                Value<DateTime?> lastActiveAt = const Value.absent(),
+                required DateTime createdAt,
+              }) => ProfilesCompanion.insert(
+                id: id,
+                name: name,
+                email: email,
+                whatsappNumber: whatsappNumber,
+                lastActiveAt: lastActiveAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfilesTable,
+      ProfileRow,
+      $$ProfilesTableFilterComposer,
+      $$ProfilesTableOrderingComposer,
+      $$ProfilesTableAnnotationComposer,
+      $$ProfilesTableCreateCompanionBuilder,
+      $$ProfilesTableUpdateCompanionBuilder,
+      (ProfileRow, BaseReferences<_$AppDatabase, $ProfilesTable, ProfileRow>),
+      ProfileRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ThreadReadStatesTableCreateCompanionBuilder =
+    ThreadReadStatesCompanion Function({
+      Value<int> requestId,
+      required DateTime lastViewedAt,
+    });
+typedef $$ThreadReadStatesTableUpdateCompanionBuilder =
+    ThreadReadStatesCompanion Function({
+      Value<int> requestId,
+      Value<DateTime> lastViewedAt,
+    });
+
+class $$ThreadReadStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $ThreadReadStatesTable> {
+  $$ThreadReadStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get requestId => $composableBuilder(
+    column: $table.requestId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastViewedAt => $composableBuilder(
+    column: $table.lastViewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ThreadReadStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ThreadReadStatesTable> {
+  $$ThreadReadStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get requestId => $composableBuilder(
+    column: $table.requestId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastViewedAt => $composableBuilder(
+    column: $table.lastViewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ThreadReadStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ThreadReadStatesTable> {
+  $$ThreadReadStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get requestId =>
+      $composableBuilder(column: $table.requestId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastViewedAt => $composableBuilder(
+    column: $table.lastViewedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$ThreadReadStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ThreadReadStatesTable,
+          ThreadReadStateRow,
+          $$ThreadReadStatesTableFilterComposer,
+          $$ThreadReadStatesTableOrderingComposer,
+          $$ThreadReadStatesTableAnnotationComposer,
+          $$ThreadReadStatesTableCreateCompanionBuilder,
+          $$ThreadReadStatesTableUpdateCompanionBuilder,
+          (
+            ThreadReadStateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ThreadReadStatesTable,
+              ThreadReadStateRow
+            >,
+          ),
+          ThreadReadStateRow,
+          PrefetchHooks Function()
+        > {
+  $$ThreadReadStatesTableTableManager(
+    _$AppDatabase db,
+    $ThreadReadStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ThreadReadStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ThreadReadStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ThreadReadStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> requestId = const Value.absent(),
+                Value<DateTime> lastViewedAt = const Value.absent(),
+              }) => ThreadReadStatesCompanion(
+                requestId: requestId,
+                lastViewedAt: lastViewedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> requestId = const Value.absent(),
+                required DateTime lastViewedAt,
+              }) => ThreadReadStatesCompanion.insert(
+                requestId: requestId,
+                lastViewedAt: lastViewedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ThreadReadStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ThreadReadStatesTable,
+      ThreadReadStateRow,
+      $$ThreadReadStatesTableFilterComposer,
+      $$ThreadReadStatesTableOrderingComposer,
+      $$ThreadReadStatesTableAnnotationComposer,
+      $$ThreadReadStatesTableCreateCompanionBuilder,
+      $$ThreadReadStatesTableUpdateCompanionBuilder,
+      (
+        ThreadReadStateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $ThreadReadStatesTable,
+          ThreadReadStateRow
+        >,
+      ),
+      ThreadReadStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3159,4 +4221,8 @@ class $AppDatabaseManager {
       $$ThreadSummariesTableTableManager(_db, _db.threadSummaries);
   $$ForumPostsTableTableManager get forumPosts =>
       $$ForumPostsTableTableManager(_db, _db.forumPosts);
+  $$ProfilesTableTableManager get profiles =>
+      $$ProfilesTableTableManager(_db, _db.profiles);
+  $$ThreadReadStatesTableTableManager get threadReadStates =>
+      $$ThreadReadStatesTableTableManager(_db, _db.threadReadStates);
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../profile/application/own_profile_controller.dart';
 import '../../../requests/application/request_to_borrow_controller.dart';
@@ -52,10 +53,11 @@ class BookDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bookAsync = ref.watch(bookDetailControllerProvider(bookId));
-    final ownProfile = ref.watch(ownProfileControllerProvider).maybeWhen(
-      data: (profile) => profile,
-      orElse: () => null,
-    );
+    final ownProfile = ref.watch(ownProfileControllerProvider).when(
+          data: (p) => p,
+          loading: () => null,
+          error: (_, __) => null,
+        );
     final requestState = ref.watch(requestToBorrowControllerProvider);
 
     return Scaffold(
@@ -65,58 +67,159 @@ class BookDetailScreen extends ConsumerWidget {
         error: (err, _) => Center(child: Text("Couldn't load this book: $err")),
         data: (book) {
           final isOwner = ownProfile != null && ownProfile.user.id == book.ownerId;
+          final theme = Theme.of(context);
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AspectRatio(
-                  aspectRatio: 3 / 4,
-                  child: CachedNetworkImage(
-                    imageUrl: book.coverUrl,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => const Icon(Icons.menu_book, size: 64),
-                  ),
+                // Compact header: thumbnail + metadata side by side, not a
+                // full-width hero image — keeps actions reachable without
+                // scrolling.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 104,
+                      child: AspectRatio(
+                        aspectRatio: 3 / 4,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: CachedNetworkImage(
+                            imageUrl: book.coverUrl,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => Container(
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              alignment: Alignment.center,
+                              child: const Icon(Icons.menu_book, size: 32),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            book.title,
+                            style: theme.textTheme.titleLarge,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text('by ${book.author}', style: theme.textTheme.bodyMedium),
+                          if (book.genre.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              book.genre,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: AppSpacing.sm),
+                          StatusPill(
+                            label: book.available ? 'Available' : 'On loan',
+                            tone: book.available ? StatusTone.accepted : StatusTone.returned,
+                            dot: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text(book.title, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: AppSpacing.xs),
-                Text('by ${book.author}', style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(book.genre, style: Theme.of(context).textTheme.labelSmall),
-                const SizedBox(height: AppSpacing.md),
-                Text(book.description),
-                const SizedBox(height: AppSpacing.md),
-                StatusPill(
-                  label: book.available ? 'Available' : 'On loan',
-                  tone: book.available ? StatusTone.accepted : StatusTone.returned,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text('Listed by ${book.ownerName}'),
-                const SizedBox(height: AppSpacing.lg),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.forum_outlined),
-                  label: const Text('Discussion'),
-                  onPressed: () => context.push(AppRoutes.bookForum(book.id)),
-                ),
-                const SizedBox(height: AppSpacing.md),
+
+                // Actions — right below the header, before anything else,
+                // so the primary thing you can *do* here never requires
+                // scrolling.
                 if (isOwner)
-                  OutlinedButton(
-                    onPressed: () => context.push(AppRoutes.bookEdit(book.id)),
-                    child: const Text('Edit listing'),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          label: const Text('Edit'),
+                          onPressed: () => context.push(AppRoutes.bookEdit(book.id)),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.forum_outlined, size: 18),
+                          label: const Text('Discussion'),
+                          onPressed: () => context.push(AppRoutes.bookForum(book.id)),
+                        ),
+                      ),
+                    ],
                   )
-                else if (book.available)
-                  FilledButton(
-                    onPressed:
-                        requestState.submitting ? null : () => _requestToBorrow(context, ref),
-                    child: requestState.submitting
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Request to borrow'),
+                else ...[
+                  if (book.available)
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: requestState.submitting
+                            ? null
+                            : () => _requestToBorrow(context, ref),
+                        child: requestState.submitting
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Request to borrow'),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.forum_outlined, size: 18),
+                      label: const Text('Discussion'),
+                      onPressed: () => context.push(AppRoutes.bookForum(book.id)),
+                    ),
                   ),
+                ],
+
+                const SizedBox(height: AppSpacing.lg),
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => context.push(AppRoutes.publicProfile(book.ownerId)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: Row(
+                      children: [
+                        AppAvatar(seed: book.ownerId.toString(), size: 36),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Listed by',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              Text(book.ownerName, style: theme.textTheme.bodyMedium),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: AppSpacing.lg),
+                Divider(color: theme.colorScheme.outlineVariant),
+                const SizedBox(height: AppSpacing.lg),
+                Text('About this book', style: theme.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.sm),
+                Text(book.description, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
               ],
             ),
           );

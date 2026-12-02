@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/routes.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/status_pill.dart';
 import '../../application/incoming_requests_controller.dart';
 import '../../application/sent_requests_controller.dart';
 import '../../data/models/borrow_request.dart';
-import '../widgets/request_status_x.dart';
+import '../widgets/request_card.dart';
 
 class RequestsScreen extends StatelessWidget {
   const RequestsScreen({super.key});
@@ -39,11 +36,15 @@ class _SentTab extends ConsumerWidget {
       error: (err, _) => Center(child: Text("Couldn't load requests: $err")),
       data: (requests) {
         if (requests.isEmpty) {
-          return const Center(child: Text("You haven't requested any books."));
+          return const _EmptyState(
+            icon: Icons.outbox_outlined,
+            title: 'No requests sent',
+            subtitle: "Books you've asked to borrow will show up here.",
+          );
         }
         return RefreshIndicator(
           onRefresh: () => ref.read(sentRequestsControllerProvider.notifier).refresh(),
-          child: _RequestList(requests: requests, subtitleBuilder: (r) => 'Owner listing'),
+          child: _RequestListView(requests: requests),
         );
       },
     );
@@ -60,40 +61,71 @@ class _IncomingTab extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(child: Text("Couldn't load requests: $err")),
       data: (requests) {
-        if (requests.isEmpty) return const Center(child: Text('No incoming requests.'));
+        if (requests.isEmpty) {
+          return const _EmptyState(
+            icon: Icons.inbox_outlined,
+            title: 'No incoming requests',
+            subtitle: 'Requests for your books will show up here.',
+          );
+        }
         return RefreshIndicator(
           onRefresh: () => ref.read(incomingRequestsControllerProvider.notifier).refresh(),
-          child: _RequestList(
-            requests: requests,
-            subtitleBuilder: (r) => 'From ${r.requesterName}',
-          ),
+          child: _RequestListView(requests: requests, showRequester: true),
         );
       },
     );
   }
 }
 
-class _RequestList extends StatelessWidget {
-  const _RequestList({required this.requests, required this.subtitleBuilder});
+class _RequestListView extends StatelessWidget {
+  const _RequestListView({required this.requests, this.showRequester = false});
   final List<BorrowRequest> requests;
-  final String Function(BorrowRequest) subtitleBuilder;
+  final bool showRequester;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: requests.length,
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
         final r = requests[index];
-        return Card(
-          child: ListTile(
-            title: Text(r.bookTitle),
-            subtitle: Text(subtitleBuilder(r)),
-            trailing: StatusPill(label: r.status.label, tone: r.status.tone),
-            onTap: () => context.push(AppRoutes.requestDetail(r.id)),
-          ),
+        return RequestCard(
+          request: r,
+          otherPartyName: showRequester ? r.requesterName : null,
         );
       },
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.icon, required this.title, required this.subtitle});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 40, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(height: AppSpacing.md),
+            Text(title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

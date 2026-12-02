@@ -15,8 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ThreadSummary {
 
-@JsonKey(name: 'request_id') int get requestId;@JsonKey(name: 'book_title') String get bookTitle;// NOT in openapi.yml's `required` list, unlike the other fields here —
-// nullable to match.
+@JsonKey(name: 'request_id') int get requestId;@JsonKey(name: 'book_title') String get bookTitle;@JsonKey(name: 'other_participant_id') int get otherParticipantId;// Still nullable client-side even though your struct now always sends
+// it — a defensive choice, not a sign the backend is wrong.
 @JsonKey(name: 'other_participant_name') String? get otherParticipantName;@JsonKey(name: 'last_message_preview') String get lastMessagePreview;@JsonKey(name: 'last_message_at') DateTime get lastMessageAt;
 /// Create a copy of ThreadSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -30,16 +30,16 @@ $ThreadSummaryCopyWith<ThreadSummary> get copyWith => _$ThreadSummaryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThreadSummary&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.otherParticipantName, otherParticipantName) || other.otherParticipantName == otherParticipantName)&&(identical(other.lastMessagePreview, lastMessagePreview) || other.lastMessagePreview == lastMessagePreview)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThreadSummary&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.otherParticipantId, otherParticipantId) || other.otherParticipantId == otherParticipantId)&&(identical(other.otherParticipantName, otherParticipantName) || other.otherParticipantName == otherParticipantName)&&(identical(other.lastMessagePreview, lastMessagePreview) || other.lastMessagePreview == lastMessagePreview)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requestId,bookTitle,otherParticipantName,lastMessagePreview,lastMessageAt);
+int get hashCode => Object.hash(runtimeType,requestId,bookTitle,otherParticipantId,otherParticipantName,lastMessagePreview,lastMessageAt);
 
 @override
 String toString() {
-  return 'ThreadSummary(requestId: $requestId, bookTitle: $bookTitle, otherParticipantName: $otherParticipantName, lastMessagePreview: $lastMessagePreview, lastMessageAt: $lastMessageAt)';
+  return 'ThreadSummary(requestId: $requestId, bookTitle: $bookTitle, otherParticipantId: $otherParticipantId, otherParticipantName: $otherParticipantName, lastMessagePreview: $lastMessagePreview, lastMessageAt: $lastMessageAt)';
 }
 
 
@@ -50,7 +50,7 @@ abstract mixin class $ThreadSummaryCopyWith<$Res>  {
   factory $ThreadSummaryCopyWith(ThreadSummary value, $Res Function(ThreadSummary) _then) = _$ThreadSummaryCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'request_id') int requestId,@JsonKey(name: 'book_title') String bookTitle,@JsonKey(name: 'other_participant_name') String? otherParticipantName,@JsonKey(name: 'last_message_preview') String lastMessagePreview,@JsonKey(name: 'last_message_at') DateTime lastMessageAt
+@JsonKey(name: 'request_id') int requestId,@JsonKey(name: 'book_title') String bookTitle,@JsonKey(name: 'other_participant_id') int otherParticipantId,@JsonKey(name: 'other_participant_name') String? otherParticipantName,@JsonKey(name: 'last_message_preview') String lastMessagePreview,@JsonKey(name: 'last_message_at') DateTime lastMessageAt
 });
 
 
@@ -67,11 +67,12 @@ class _$ThreadSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ThreadSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? requestId = null,Object? bookTitle = null,Object? otherParticipantName = freezed,Object? lastMessagePreview = null,Object? lastMessageAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? requestId = null,Object? bookTitle = null,Object? otherParticipantId = null,Object? otherParticipantName = freezed,Object? lastMessagePreview = null,Object? lastMessageAt = null,}) {
   return _then(_self.copyWith(
 requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as int,bookTitle: null == bookTitle ? _self.bookTitle : bookTitle // ignore: cast_nullable_to_non_nullable
-as String,otherParticipantName: freezed == otherParticipantName ? _self.otherParticipantName : otherParticipantName // ignore: cast_nullable_to_non_nullable
+as String,otherParticipantId: null == otherParticipantId ? _self.otherParticipantId : otherParticipantId // ignore: cast_nullable_to_non_nullable
+as int,otherParticipantName: freezed == otherParticipantName ? _self.otherParticipantName : otherParticipantName // ignore: cast_nullable_to_non_nullable
 as String?,lastMessagePreview: null == lastMessagePreview ? _self.lastMessagePreview : lastMessagePreview // ignore: cast_nullable_to_non_nullable
 as String,lastMessageAt: null == lastMessageAt ? _self.lastMessageAt : lastMessageAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'request_id')  int requestId, @JsonKey(name: 'book_title')  String bookTitle, @JsonKey(name: 'other_participant_name')  String? otherParticipantName, @JsonKey(name: 'last_message_preview')  String lastMessagePreview, @JsonKey(name: 'last_message_at')  DateTime lastMessageAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'request_id')  int requestId, @JsonKey(name: 'book_title')  String bookTitle, @JsonKey(name: 'other_participant_id')  int otherParticipantId, @JsonKey(name: 'other_participant_name')  String? otherParticipantName, @JsonKey(name: 'last_message_preview')  String lastMessagePreview, @JsonKey(name: 'last_message_at')  DateTime lastMessageAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ThreadSummary() when $default != null:
-return $default(_that.requestId,_that.bookTitle,_that.otherParticipantName,_that.lastMessagePreview,_that.lastMessageAt);case _:
+return $default(_that.requestId,_that.bookTitle,_that.otherParticipantId,_that.otherParticipantName,_that.lastMessagePreview,_that.lastMessageAt);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.requestId,_that.bookTitle,_that.otherParticipantName,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'request_id')  int requestId, @JsonKey(name: 'book_title')  String bookTitle, @JsonKey(name: 'other_participant_name')  String? otherParticipantName, @JsonKey(name: 'last_message_preview')  String lastMessagePreview, @JsonKey(name: 'last_message_at')  DateTime lastMessageAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'request_id')  int requestId, @JsonKey(name: 'book_title')  String bookTitle, @JsonKey(name: 'other_participant_id')  int otherParticipantId, @JsonKey(name: 'other_participant_name')  String? otherParticipantName, @JsonKey(name: 'last_message_preview')  String lastMessagePreview, @JsonKey(name: 'last_message_at')  DateTime lastMessageAt)  $default,) {final _that = this;
 switch (_that) {
 case _ThreadSummary():
-return $default(_that.requestId,_that.bookTitle,_that.otherParticipantName,_that.lastMessagePreview,_that.lastMessageAt);case _:
+return $default(_that.requestId,_that.bookTitle,_that.otherParticipantId,_that.otherParticipantName,_that.lastMessagePreview,_that.lastMessageAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.requestId,_that.bookTitle,_that.otherParticipantName,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'request_id')  int requestId, @JsonKey(name: 'book_title')  String bookTitle, @JsonKey(name: 'other_participant_name')  String? otherParticipantName, @JsonKey(name: 'last_message_preview')  String lastMessagePreview, @JsonKey(name: 'last_message_at')  DateTime lastMessageAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'request_id')  int requestId, @JsonKey(name: 'book_title')  String bookTitle, @JsonKey(name: 'other_participant_id')  int otherParticipantId, @JsonKey(name: 'other_participant_name')  String? otherParticipantName, @JsonKey(name: 'last_message_preview')  String lastMessagePreview, @JsonKey(name: 'last_message_at')  DateTime lastMessageAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ThreadSummary() when $default != null:
-return $default(_that.requestId,_that.bookTitle,_that.otherParticipantName,_that.lastMessagePreview,_that.lastMessageAt);case _:
+return $default(_that.requestId,_that.bookTitle,_that.otherParticipantId,_that.otherParticipantName,_that.lastMessagePreview,_that.lastMessageAt);case _:
   return null;
 
 }
@@ -215,13 +216,14 @@ return $default(_that.requestId,_that.bookTitle,_that.otherParticipantName,_that
 @JsonSerializable()
 
 class _ThreadSummary implements ThreadSummary {
-  const _ThreadSummary({@JsonKey(name: 'request_id') required this.requestId, @JsonKey(name: 'book_title') required this.bookTitle, @JsonKey(name: 'other_participant_name') this.otherParticipantName, @JsonKey(name: 'last_message_preview') required this.lastMessagePreview, @JsonKey(name: 'last_message_at') required this.lastMessageAt});
+  const _ThreadSummary({@JsonKey(name: 'request_id') required this.requestId, @JsonKey(name: 'book_title') required this.bookTitle, @JsonKey(name: 'other_participant_id') required this.otherParticipantId, @JsonKey(name: 'other_participant_name') this.otherParticipantName, @JsonKey(name: 'last_message_preview') required this.lastMessagePreview, @JsonKey(name: 'last_message_at') required this.lastMessageAt});
   factory _ThreadSummary.fromJson(Map<String, dynamic> json) => _$ThreadSummaryFromJson(json);
 
 @override@JsonKey(name: 'request_id') final  int requestId;
 @override@JsonKey(name: 'book_title') final  String bookTitle;
-// NOT in openapi.yml's `required` list, unlike the other fields here —
-// nullable to match.
+@override@JsonKey(name: 'other_participant_id') final  int otherParticipantId;
+// Still nullable client-side even though your struct now always sends
+// it — a defensive choice, not a sign the backend is wrong.
 @override@JsonKey(name: 'other_participant_name') final  String? otherParticipantName;
 @override@JsonKey(name: 'last_message_preview') final  String lastMessagePreview;
 @override@JsonKey(name: 'last_message_at') final  DateTime lastMessageAt;
@@ -239,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThreadSummary&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.otherParticipantName, otherParticipantName) || other.otherParticipantName == otherParticipantName)&&(identical(other.lastMessagePreview, lastMessagePreview) || other.lastMessagePreview == lastMessagePreview)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThreadSummary&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.otherParticipantId, otherParticipantId) || other.otherParticipantId == otherParticipantId)&&(identical(other.otherParticipantName, otherParticipantName) || other.otherParticipantName == otherParticipantName)&&(identical(other.lastMessagePreview, lastMessagePreview) || other.lastMessagePreview == lastMessagePreview)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requestId,bookTitle,otherParticipantName,lastMessagePreview,lastMessageAt);
+int get hashCode => Object.hash(runtimeType,requestId,bookTitle,otherParticipantId,otherParticipantName,lastMessagePreview,lastMessageAt);
 
 @override
 String toString() {
-  return 'ThreadSummary(requestId: $requestId, bookTitle: $bookTitle, otherParticipantName: $otherParticipantName, lastMessagePreview: $lastMessagePreview, lastMessageAt: $lastMessageAt)';
+  return 'ThreadSummary(requestId: $requestId, bookTitle: $bookTitle, otherParticipantId: $otherParticipantId, otherParticipantName: $otherParticipantName, lastMessagePreview: $lastMessagePreview, lastMessageAt: $lastMessageAt)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$ThreadSummaryCopyWith<$Res> implements $ThreadSummaryCopy
   factory _$ThreadSummaryCopyWith(_ThreadSummary value, $Res Function(_ThreadSummary) _then) = __$ThreadSummaryCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'request_id') int requestId,@JsonKey(name: 'book_title') String bookTitle,@JsonKey(name: 'other_participant_name') String? otherParticipantName,@JsonKey(name: 'last_message_preview') String lastMessagePreview,@JsonKey(name: 'last_message_at') DateTime lastMessageAt
+@JsonKey(name: 'request_id') int requestId,@JsonKey(name: 'book_title') String bookTitle,@JsonKey(name: 'other_participant_id') int otherParticipantId,@JsonKey(name: 'other_participant_name') String? otherParticipantName,@JsonKey(name: 'last_message_preview') String lastMessagePreview,@JsonKey(name: 'last_message_at') DateTime lastMessageAt
 });
 
 
@@ -276,11 +278,12 @@ class __$ThreadSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ThreadSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? requestId = null,Object? bookTitle = null,Object? otherParticipantName = freezed,Object? lastMessagePreview = null,Object? lastMessageAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? requestId = null,Object? bookTitle = null,Object? otherParticipantId = null,Object? otherParticipantName = freezed,Object? lastMessagePreview = null,Object? lastMessageAt = null,}) {
   return _then(_ThreadSummary(
 requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as int,bookTitle: null == bookTitle ? _self.bookTitle : bookTitle // ignore: cast_nullable_to_non_nullable
-as String,otherParticipantName: freezed == otherParticipantName ? _self.otherParticipantName : otherParticipantName // ignore: cast_nullable_to_non_nullable
+as String,otherParticipantId: null == otherParticipantId ? _self.otherParticipantId : otherParticipantId // ignore: cast_nullable_to_non_nullable
+as int,otherParticipantName: freezed == otherParticipantName ? _self.otherParticipantName : otherParticipantName // ignore: cast_nullable_to_non_nullable
 as String?,lastMessagePreview: null == lastMessagePreview ? _self.lastMessagePreview : lastMessagePreview // ignore: cast_nullable_to_non_nullable
 as String,lastMessageAt: null == lastMessageAt ? _self.lastMessageAt : lastMessageAt // ignore: cast_nullable_to_non_nullable
 as DateTime,

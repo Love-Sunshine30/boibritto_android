@@ -7,6 +7,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../application/auth_controller.dart';
+import '../widgets/boibritto_wordmark.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -31,7 +32,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-    // On success, app_router.dart's redirect takes over automatically.
     if (!ok && mounted) {
       final message = ref.read(authControllerProvider).errorMessage;
       if (message != null) {
@@ -46,47 +46,70 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Welcome back', style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: AppSpacing.xl),
+                  const Center(
+                    child: BoibrittoWordmark(),
+                  ),
+
+                  const SizedBox(height: AppSpacing.xxl),
+
                   AppTextField(
                     label: 'Email',
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
+                    autofillHints: const [
+                      AutofillHints.email,
+                    ],
+                    prefixIcon: Icons.mail_outline,
                   ),
+
                   const SizedBox(height: AppSpacing.md),
+
                   AppTextField(
                     label: 'Password',
                     controller: _passwordController,
                     obscureText: true,
-                    autofillHints: const [AutofillHints.password],
+                    autofillHints: const [
+                      AutofillHints.password,
+                    ],
+                    prefixIcon: Icons.lock_outline,
                   ),
+
                   const SizedBox(height: AppSpacing.sm),
+
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () => context.push(AppRoutes.forgotPassword),
+                      onPressed: () =>
+                          context.push(AppRoutes.forgotPassword),
                       child: const Text('Forgot password?'),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(label: 'Sign in', loading: state.submitting, onPressed: _submit),
+
+                  const SizedBox(height: AppSpacing.sm),
+
+                  AppButton(
+                    label: 'Sign in',
+                    loading: state.submitting,
+                    onPressed: _submit,
+                  ),
+
                   const SizedBox(height: AppSpacing.lg),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text("Don't have an account?"),
                       TextButton(
-                        onPressed: () => context.push(AppRoutes.register),
+                        onPressed: () =>
+                            context.push(AppRoutes.register),
                         child: const Text('Register'),
                       ),
                     ],
@@ -99,4 +122,5 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     );
   }
+ 
 }

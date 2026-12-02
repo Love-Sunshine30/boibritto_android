@@ -1,18 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../../core/network/interceptors/auth_interceptor.dart';
+import '../network/interceptors/auth_interceptor.dart';
 import 'auth_state.dart';
 
-/// Thin wrapper over FirebaseAuth — the only place in the app that talks to
-/// the Firebase Auth SDK directly. Also implements [TokenProvider] so
-/// AuthInterceptor can attach/refresh ID tokens without depending on
-/// FirebaseAuth itself.
 class FirebaseAuthService implements TokenProvider {
   FirebaseAuthService(this._auth);
 
   final FirebaseAuth _auth;
 
-  /// Maps Firebase's own auth-state stream to the app's [AuthState].
   Stream<AuthState> authStateChanges() {
     return _auth.authStateChanges().map((user) {
       if (user == null) return const AuthUnauthenticated();
@@ -40,6 +35,23 @@ class FirebaseAuthService implements TokenProvider {
     );
   }
 
+  /// Used to roll back an orphaned Firebase account if the follow-up
+  /// profile PATCH fails during registration — see AuthController.register.
+  /// Safe without re-authentication since the account was just created in
+  /// this same session (Firebase's "recent login" window covers it).
+  Future<void> deleteCurrentUser() async {
+    await _auth.currentUser?.delete();
+  }
+
+  /// Sets the Firebase-side display name right after account creation.
+  /// Whether the backend's JIT-provisioning reads this from the ID
+  /// token's `name` claim is unconfirmed — the follow-up `PATCH /me` sets
+  /// it authoritatively regardless, so this is a best-effort nicety, not
+  /// load-bearing.
+  Future<void> updateDisplayName(String name) {
+    return _mapAuthException(() => _auth.currentUser!.updateDisplayName(name));
+  }
+
   Future<void> sendPasswordResetEmail(String email) {
     return _mapAuthException(() => _auth.sendPasswordResetEmail(email: email));
   }
@@ -55,9 +67,6 @@ class FirebaseAuthService implements TokenProvider {
   }
 }
 
-/// Friendly wrapper over [FirebaseAuthException] — auth screens switch on
-/// [code], never on Firebase's raw exception, matching the rest of the
-/// app's "typed exception, never SDK exception" convention.
 class AuthActionException implements Exception {
   const AuthActionException(this.code, this.message);
 

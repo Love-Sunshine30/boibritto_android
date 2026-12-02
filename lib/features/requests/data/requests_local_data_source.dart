@@ -64,4 +64,7 @@ class RequestsLocalDataSource {
       }
     });
   }
+  
+  Future<void> deleteAll() => _db.delete(_db.requests).go();
+
 }

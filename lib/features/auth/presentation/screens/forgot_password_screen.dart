@@ -62,6 +62,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           label: 'Email',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
+                          prefixIcon: Icons.mail_outline,
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         AppButton(

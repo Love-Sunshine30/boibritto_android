@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failure.dart';
@@ -13,7 +15,7 @@ class PushRepository {
     try {
       await _dio.post<void>(
         ApiEndpoints.pushSubscribe,
-        data: {'platform': 'android', 'fcm_token': fcmToken},
+        data: {'platform': kIsWeb ? 'web' : (Platform.isIOS ? 'ios' : 'android'), 'fcm_token': fcmToken},
       );
     } catch (e) {
       throw Failure.from(e);

@@ -3,7 +3,6 @@ abstract class AppRoutes {
   static const login = '/login';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
-  static const completeProfile = '/complete-profile';
   static const myProfile = '/profile';
 
   static const books = '/books';
@@ -20,4 +19,8 @@ abstract class AppRoutes {
   static String threadDetail(int requestId) => '/messages/$requestId';
 
   static String bookForum(int id) => '/books/$id/forum';
+
+  static String publicProfile(int id) => '/users/$id';
+
+    static const editProfile = '/profile/edit';
 }

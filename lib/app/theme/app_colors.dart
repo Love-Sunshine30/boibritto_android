@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Seed color — one brand accent ("book" association), still minimal.
 /// M3's ColorScheme.fromSeed derives every surface/tonal role from this —
 /// never hand-pick greys elsewhere.
-const Color kSeedColor = Color(0xFFB8860B);
+const Color kSeedColor = Color(0xFF1B4332); // dark green
 
 /// The one status-chip color mapping in the whole app, used for both
 /// [BorrowRequest.status] and [Book.available] via the shared `StatusPill`

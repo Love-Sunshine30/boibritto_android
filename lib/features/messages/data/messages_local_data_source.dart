@@ -10,6 +10,7 @@ class MessagesLocalDataSource {
   ThreadSummary _toDomain(ThreadSummaryRow row) => ThreadSummary(
         requestId: row.requestId,
         bookTitle: row.bookTitle,
+        otherParticipantId: row.otherParticipantId,
         otherParticipantName: row.otherParticipantName,
         lastMessagePreview: row.lastMessagePreview,
         lastMessageAt: row.lastMessageAt,
@@ -18,6 +19,7 @@ class MessagesLocalDataSource {
   ThreadSummariesCompanion _toCompanion(ThreadSummary t) => ThreadSummariesCompanion.insert(
         requestId: Value(t.requestId),
         bookTitle: t.bookTitle,
+        otherParticipantId: t.otherParticipantId,
         otherParticipantName: Value(t.otherParticipantName),
         lastMessagePreview: t.lastMessagePreview,
         lastMessageAt: t.lastMessageAt,
