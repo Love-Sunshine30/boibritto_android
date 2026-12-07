@@ -21,4 +21,9 @@ class MessagesRemoteDataSource {
       data: {'body': body},
     );
   }
+
+Future<void> markThreadRead(int requestId) {
+  return _dio.post<void>(ApiEndpoints.threadRead(requestId));
+}
+
 }

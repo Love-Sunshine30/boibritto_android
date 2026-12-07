@@ -14,6 +14,7 @@ class MessagesLocalDataSource {
         otherParticipantName: row.otherParticipantName,
         lastMessagePreview: row.lastMessagePreview,
         lastMessageAt: row.lastMessageAt,
+        unreadCount: row.unreadCount,
       );
 
   ThreadSummariesCompanion _toCompanion(ThreadSummary t) => ThreadSummariesCompanion.insert(
@@ -23,6 +24,7 @@ class MessagesLocalDataSource {
         otherParticipantName: Value(t.otherParticipantName),
         lastMessagePreview: t.lastMessagePreview,
         lastMessageAt: t.lastMessageAt,
+        unreadCount: Value(t.unreadCount),
       );
 
   /// Server-ordered — never re-sorted client-side (architecture §11.8).
@@ -40,4 +42,11 @@ class MessagesLocalDataSource {
       }
     });
   }
+
+  Future<void> clearUnread(int requestId) {
+  return (_db.update(_db.threadSummaries)..where((t) => t.requestId.equals(requestId)))
+      .write(const ThreadSummariesCompanion(unreadCount: Value(0)));
+  }
+  
 }
+

@@ -500,7 +500,7 @@ return $default(_that.books,_that.nextCursor);case _:
 @JsonSerializable()
 
 class _BookPage implements BookPage {
-  const _BookPage({required  List<Book> books, @JsonKey(name: 'next_cursor') this.nextCursor}): _books = books;
+  const _BookPage({required List<Book> books, @JsonKey(name: 'next_cursor') this.nextCursor}): _books = books;
   factory _BookPage.fromJson(Map<String, dynamic> json) => _$BookPageFromJson(json);
 
  final  List<Book> _books;

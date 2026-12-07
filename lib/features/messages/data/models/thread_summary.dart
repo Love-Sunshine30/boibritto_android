@@ -11,6 +11,7 @@ abstract class ThreadSummary with _$ThreadSummary {
     @JsonKey(name: 'other_participant_id') required int otherParticipantId,
     // Still nullable client-side even though your struct now always sends
     // it — a defensive choice, not a sign the backend is wrong.
+    @JsonKey(name: 'unread_count') @Default(0) int unreadCount,
     @JsonKey(name: 'other_participant_name') String? otherParticipantName,
     @JsonKey(name: 'last_message_preview') required String lastMessagePreview,
     @JsonKey(name: 'last_message_at') required DateTime lastMessageAt,

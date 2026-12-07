@@ -1335,6 +1335,18 @@ class $ThreadSummariesTable extends ThreadSummaries
         type: DriftSqlType.dateTime,
         requiredDuringInsert: true,
       );
+  static const VerificationMeta _unreadCountMeta = const VerificationMeta(
+    'unreadCount',
+  );
+  @override
+  late final GeneratedColumn<int> unreadCount = GeneratedColumn<int>(
+    'unread_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     requestId,
@@ -1343,6 +1355,7 @@ class $ThreadSummariesTable extends ThreadSummaries
     otherParticipantName,
     lastMessagePreview,
     lastMessageAt,
+    unreadCount,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1412,6 +1425,15 @@ class $ThreadSummariesTable extends ThreadSummaries
     } else if (isInserting) {
       context.missing(_lastMessageAtMeta);
     }
+    if (data.containsKey('unread_count')) {
+      context.handle(
+        _unreadCountMeta,
+        unreadCount.isAcceptableOrUnknown(
+          data['unread_count']!,
+          _unreadCountMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1445,6 +1467,10 @@ class $ThreadSummariesTable extends ThreadSummaries
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_message_at'],
       )!,
+      unreadCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unread_count'],
+      )!,
     );
   }
 
@@ -1462,6 +1488,7 @@ class ThreadSummaryRow extends DataClass
   final String? otherParticipantName;
   final String lastMessagePreview;
   final DateTime lastMessageAt;
+  final int unreadCount;
   const ThreadSummaryRow({
     required this.requestId,
     required this.bookTitle,
@@ -1469,6 +1496,7 @@ class ThreadSummaryRow extends DataClass
     this.otherParticipantName,
     required this.lastMessagePreview,
     required this.lastMessageAt,
+    required this.unreadCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1481,6 +1509,7 @@ class ThreadSummaryRow extends DataClass
     }
     map['last_message_preview'] = Variable<String>(lastMessagePreview);
     map['last_message_at'] = Variable<DateTime>(lastMessageAt);
+    map['unread_count'] = Variable<int>(unreadCount);
     return map;
   }
 
@@ -1494,6 +1523,7 @@ class ThreadSummaryRow extends DataClass
           : Value(otherParticipantName),
       lastMessagePreview: Value(lastMessagePreview),
       lastMessageAt: Value(lastMessageAt),
+      unreadCount: Value(unreadCount),
     );
   }
 
@@ -1513,6 +1543,7 @@ class ThreadSummaryRow extends DataClass
         json['lastMessagePreview'],
       ),
       lastMessageAt: serializer.fromJson<DateTime>(json['lastMessageAt']),
+      unreadCount: serializer.fromJson<int>(json['unreadCount']),
     );
   }
   @override
@@ -1525,6 +1556,7 @@ class ThreadSummaryRow extends DataClass
       'otherParticipantName': serializer.toJson<String?>(otherParticipantName),
       'lastMessagePreview': serializer.toJson<String>(lastMessagePreview),
       'lastMessageAt': serializer.toJson<DateTime>(lastMessageAt),
+      'unreadCount': serializer.toJson<int>(unreadCount),
     };
   }
 
@@ -1535,6 +1567,7 @@ class ThreadSummaryRow extends DataClass
     Value<String?> otherParticipantName = const Value.absent(),
     String? lastMessagePreview,
     DateTime? lastMessageAt,
+    int? unreadCount,
   }) => ThreadSummaryRow(
     requestId: requestId ?? this.requestId,
     bookTitle: bookTitle ?? this.bookTitle,
@@ -1544,6 +1577,7 @@ class ThreadSummaryRow extends DataClass
         : this.otherParticipantName,
     lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
     lastMessageAt: lastMessageAt ?? this.lastMessageAt,
+    unreadCount: unreadCount ?? this.unreadCount,
   );
   ThreadSummaryRow copyWithCompanion(ThreadSummariesCompanion data) {
     return ThreadSummaryRow(
@@ -1561,6 +1595,9 @@ class ThreadSummaryRow extends DataClass
       lastMessageAt: data.lastMessageAt.present
           ? data.lastMessageAt.value
           : this.lastMessageAt,
+      unreadCount: data.unreadCount.present
+          ? data.unreadCount.value
+          : this.unreadCount,
     );
   }
 
@@ -1572,7 +1609,8 @@ class ThreadSummaryRow extends DataClass
           ..write('otherParticipantId: $otherParticipantId, ')
           ..write('otherParticipantName: $otherParticipantName, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
-          ..write('lastMessageAt: $lastMessageAt')
+          ..write('lastMessageAt: $lastMessageAt, ')
+          ..write('unreadCount: $unreadCount')
           ..write(')'))
         .toString();
   }
@@ -1585,6 +1623,7 @@ class ThreadSummaryRow extends DataClass
     otherParticipantName,
     lastMessagePreview,
     lastMessageAt,
+    unreadCount,
   );
   @override
   bool operator ==(Object other) =>
@@ -1595,7 +1634,8 @@ class ThreadSummaryRow extends DataClass
           other.otherParticipantId == this.otherParticipantId &&
           other.otherParticipantName == this.otherParticipantName &&
           other.lastMessagePreview == this.lastMessagePreview &&
-          other.lastMessageAt == this.lastMessageAt);
+          other.lastMessageAt == this.lastMessageAt &&
+          other.unreadCount == this.unreadCount);
 }
 
 class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
@@ -1605,6 +1645,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
   final Value<String?> otherParticipantName;
   final Value<String> lastMessagePreview;
   final Value<DateTime> lastMessageAt;
+  final Value<int> unreadCount;
   const ThreadSummariesCompanion({
     this.requestId = const Value.absent(),
     this.bookTitle = const Value.absent(),
@@ -1612,6 +1653,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     this.otherParticipantName = const Value.absent(),
     this.lastMessagePreview = const Value.absent(),
     this.lastMessageAt = const Value.absent(),
+    this.unreadCount = const Value.absent(),
   });
   ThreadSummariesCompanion.insert({
     this.requestId = const Value.absent(),
@@ -1620,6 +1662,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     this.otherParticipantName = const Value.absent(),
     required String lastMessagePreview,
     required DateTime lastMessageAt,
+    this.unreadCount = const Value.absent(),
   }) : bookTitle = Value(bookTitle),
        otherParticipantId = Value(otherParticipantId),
        lastMessagePreview = Value(lastMessagePreview),
@@ -1631,6 +1674,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     Expression<String>? otherParticipantName,
     Expression<String>? lastMessagePreview,
     Expression<DateTime>? lastMessageAt,
+    Expression<int>? unreadCount,
   }) {
     return RawValuesInsertable({
       if (requestId != null) 'request_id': requestId,
@@ -1642,6 +1686,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
       if (lastMessagePreview != null)
         'last_message_preview': lastMessagePreview,
       if (lastMessageAt != null) 'last_message_at': lastMessageAt,
+      if (unreadCount != null) 'unread_count': unreadCount,
     });
   }
 
@@ -1652,6 +1697,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     Value<String?>? otherParticipantName,
     Value<String>? lastMessagePreview,
     Value<DateTime>? lastMessageAt,
+    Value<int>? unreadCount,
   }) {
     return ThreadSummariesCompanion(
       requestId: requestId ?? this.requestId,
@@ -1660,6 +1706,7 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
       otherParticipantName: otherParticipantName ?? this.otherParticipantName,
       lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
       lastMessageAt: lastMessageAt ?? this.lastMessageAt,
+      unreadCount: unreadCount ?? this.unreadCount,
     );
   }
 
@@ -1686,6 +1733,9 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
     if (lastMessageAt.present) {
       map['last_message_at'] = Variable<DateTime>(lastMessageAt.value);
     }
+    if (unreadCount.present) {
+      map['unread_count'] = Variable<int>(unreadCount.value);
+    }
     return map;
   }
 
@@ -1697,7 +1747,8 @@ class ThreadSummariesCompanion extends UpdateCompanion<ThreadSummaryRow> {
           ..write('otherParticipantId: $otherParticipantId, ')
           ..write('otherParticipantName: $otherParticipantName, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
-          ..write('lastMessageAt: $lastMessageAt')
+          ..write('lastMessageAt: $lastMessageAt, ')
+          ..write('unreadCount: $unreadCount')
           ..write(')'))
         .toString();
   }
@@ -2547,219 +2598,6 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   }
 }
 
-class $ThreadReadStatesTable extends ThreadReadStates
-    with TableInfo<$ThreadReadStatesTable, ThreadReadStateRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $ThreadReadStatesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _requestIdMeta = const VerificationMeta(
-    'requestId',
-  );
-  @override
-  late final GeneratedColumn<int> requestId = GeneratedColumn<int>(
-    'request_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _lastViewedAtMeta = const VerificationMeta(
-    'lastViewedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lastViewedAt = GeneratedColumn<DateTime>(
-    'last_viewed_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [requestId, lastViewedAt];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'thread_read_states';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<ThreadReadStateRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('request_id')) {
-      context.handle(
-        _requestIdMeta,
-        requestId.isAcceptableOrUnknown(data['request_id']!, _requestIdMeta),
-      );
-    }
-    if (data.containsKey('last_viewed_at')) {
-      context.handle(
-        _lastViewedAtMeta,
-        lastViewedAt.isAcceptableOrUnknown(
-          data['last_viewed_at']!,
-          _lastViewedAtMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_lastViewedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {requestId};
-  @override
-  ThreadReadStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ThreadReadStateRow(
-      requestId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}request_id'],
-      )!,
-      lastViewedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_viewed_at'],
-      )!,
-    );
-  }
-
-  @override
-  $ThreadReadStatesTable createAlias(String alias) {
-    return $ThreadReadStatesTable(attachedDatabase, alias);
-  }
-}
-
-class ThreadReadStateRow extends DataClass
-    implements Insertable<ThreadReadStateRow> {
-  final int requestId;
-  final DateTime lastViewedAt;
-  const ThreadReadStateRow({
-    required this.requestId,
-    required this.lastViewedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['request_id'] = Variable<int>(requestId);
-    map['last_viewed_at'] = Variable<DateTime>(lastViewedAt);
-    return map;
-  }
-
-  ThreadReadStatesCompanion toCompanion(bool nullToAbsent) {
-    return ThreadReadStatesCompanion(
-      requestId: Value(requestId),
-      lastViewedAt: Value(lastViewedAt),
-    );
-  }
-
-  factory ThreadReadStateRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ThreadReadStateRow(
-      requestId: serializer.fromJson<int>(json['requestId']),
-      lastViewedAt: serializer.fromJson<DateTime>(json['lastViewedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'requestId': serializer.toJson<int>(requestId),
-      'lastViewedAt': serializer.toJson<DateTime>(lastViewedAt),
-    };
-  }
-
-  ThreadReadStateRow copyWith({int? requestId, DateTime? lastViewedAt}) =>
-      ThreadReadStateRow(
-        requestId: requestId ?? this.requestId,
-        lastViewedAt: lastViewedAt ?? this.lastViewedAt,
-      );
-  ThreadReadStateRow copyWithCompanion(ThreadReadStatesCompanion data) {
-    return ThreadReadStateRow(
-      requestId: data.requestId.present ? data.requestId.value : this.requestId,
-      lastViewedAt: data.lastViewedAt.present
-          ? data.lastViewedAt.value
-          : this.lastViewedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ThreadReadStateRow(')
-          ..write('requestId: $requestId, ')
-          ..write('lastViewedAt: $lastViewedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(requestId, lastViewedAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ThreadReadStateRow &&
-          other.requestId == this.requestId &&
-          other.lastViewedAt == this.lastViewedAt);
-}
-
-class ThreadReadStatesCompanion extends UpdateCompanion<ThreadReadStateRow> {
-  final Value<int> requestId;
-  final Value<DateTime> lastViewedAt;
-  const ThreadReadStatesCompanion({
-    this.requestId = const Value.absent(),
-    this.lastViewedAt = const Value.absent(),
-  });
-  ThreadReadStatesCompanion.insert({
-    this.requestId = const Value.absent(),
-    required DateTime lastViewedAt,
-  }) : lastViewedAt = Value(lastViewedAt);
-  static Insertable<ThreadReadStateRow> custom({
-    Expression<int>? requestId,
-    Expression<DateTime>? lastViewedAt,
-  }) {
-    return RawValuesInsertable({
-      if (requestId != null) 'request_id': requestId,
-      if (lastViewedAt != null) 'last_viewed_at': lastViewedAt,
-    });
-  }
-
-  ThreadReadStatesCompanion copyWith({
-    Value<int>? requestId,
-    Value<DateTime>? lastViewedAt,
-  }) {
-    return ThreadReadStatesCompanion(
-      requestId: requestId ?? this.requestId,
-      lastViewedAt: lastViewedAt ?? this.lastViewedAt,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (requestId.present) {
-      map['request_id'] = Variable<int>(requestId.value);
-    }
-    if (lastViewedAt.present) {
-      map['last_viewed_at'] = Variable<DateTime>(lastViewedAt.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ThreadReadStatesCompanion(')
-          ..write('requestId: $requestId, ')
-          ..write('lastViewedAt: $lastViewedAt')
-          ..write(')'))
-        .toString();
-  }
-}
-
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2770,9 +2608,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ForumPostsTable forumPosts = $ForumPostsTable(this);
   late final $ProfilesTable profiles = $ProfilesTable(this);
-  late final $ThreadReadStatesTable threadReadStates = $ThreadReadStatesTable(
-    this,
-  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2783,7 +2618,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     threadSummaries,
     forumPosts,
     profiles,
-    threadReadStates,
   ];
 }
 
@@ -3395,6 +3229,7 @@ typedef $$ThreadSummariesTableCreateCompanionBuilder =
       Value<String?> otherParticipantName,
       required String lastMessagePreview,
       required DateTime lastMessageAt,
+      Value<int> unreadCount,
     });
 typedef $$ThreadSummariesTableUpdateCompanionBuilder =
     ThreadSummariesCompanion Function({
@@ -3404,6 +3239,7 @@ typedef $$ThreadSummariesTableUpdateCompanionBuilder =
       Value<String?> otherParticipantName,
       Value<String> lastMessagePreview,
       Value<DateTime> lastMessageAt,
+      Value<int> unreadCount,
     });
 
 class $$ThreadSummariesTableFilterComposer
@@ -3442,6 +3278,11 @@ class $$ThreadSummariesTableFilterComposer
 
   ColumnFilters<DateTime> get lastMessageAt => $composableBuilder(
     column: $table.lastMessageAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3484,6 +3325,11 @@ class $$ThreadSummariesTableOrderingComposer
     column: $table.lastMessageAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ThreadSummariesTableAnnotationComposer
@@ -3518,6 +3364,11 @@ class $$ThreadSummariesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get lastMessageAt => $composableBuilder(
     column: $table.lastMessageAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
     builder: (column) => column,
   );
 }
@@ -3565,6 +3416,7 @@ class $$ThreadSummariesTableTableManager
                 Value<String?> otherParticipantName = const Value.absent(),
                 Value<String> lastMessagePreview = const Value.absent(),
                 Value<DateTime> lastMessageAt = const Value.absent(),
+                Value<int> unreadCount = const Value.absent(),
               }) => ThreadSummariesCompanion(
                 requestId: requestId,
                 bookTitle: bookTitle,
@@ -3572,6 +3424,7 @@ class $$ThreadSummariesTableTableManager
                 otherParticipantName: otherParticipantName,
                 lastMessagePreview: lastMessagePreview,
                 lastMessageAt: lastMessageAt,
+                unreadCount: unreadCount,
               ),
           createCompanionCallback:
               ({
@@ -3581,6 +3434,7 @@ class $$ThreadSummariesTableTableManager
                 Value<String?> otherParticipantName = const Value.absent(),
                 required String lastMessagePreview,
                 required DateTime lastMessageAt,
+                Value<int> unreadCount = const Value.absent(),
               }) => ThreadSummariesCompanion.insert(
                 requestId: requestId,
                 bookTitle: bookTitle,
@@ -3588,6 +3442,7 @@ class $$ThreadSummariesTableTableManager
                 otherParticipantName: otherParticipantName,
                 lastMessagePreview: lastMessagePreview,
                 lastMessageAt: lastMessageAt,
+                unreadCount: unreadCount,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -4060,155 +3915,6 @@ typedef $$ProfilesTableProcessedTableManager =
       ProfileRow,
       PrefetchHooks Function()
     >;
-typedef $$ThreadReadStatesTableCreateCompanionBuilder =
-    ThreadReadStatesCompanion Function({
-      Value<int> requestId,
-      required DateTime lastViewedAt,
-    });
-typedef $$ThreadReadStatesTableUpdateCompanionBuilder =
-    ThreadReadStatesCompanion Function({
-      Value<int> requestId,
-      Value<DateTime> lastViewedAt,
-    });
-
-class $$ThreadReadStatesTableFilterComposer
-    extends Composer<_$AppDatabase, $ThreadReadStatesTable> {
-  $$ThreadReadStatesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get requestId => $composableBuilder(
-    column: $table.requestId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lastViewedAt => $composableBuilder(
-    column: $table.lastViewedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$ThreadReadStatesTableOrderingComposer
-    extends Composer<_$AppDatabase, $ThreadReadStatesTable> {
-  $$ThreadReadStatesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get requestId => $composableBuilder(
-    column: $table.requestId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get lastViewedAt => $composableBuilder(
-    column: $table.lastViewedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$ThreadReadStatesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ThreadReadStatesTable> {
-  $$ThreadReadStatesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get requestId =>
-      $composableBuilder(column: $table.requestId, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get lastViewedAt => $composableBuilder(
-    column: $table.lastViewedAt,
-    builder: (column) => column,
-  );
-}
-
-class $$ThreadReadStatesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $ThreadReadStatesTable,
-          ThreadReadStateRow,
-          $$ThreadReadStatesTableFilterComposer,
-          $$ThreadReadStatesTableOrderingComposer,
-          $$ThreadReadStatesTableAnnotationComposer,
-          $$ThreadReadStatesTableCreateCompanionBuilder,
-          $$ThreadReadStatesTableUpdateCompanionBuilder,
-          (
-            ThreadReadStateRow,
-            BaseReferences<
-              _$AppDatabase,
-              $ThreadReadStatesTable,
-              ThreadReadStateRow
-            >,
-          ),
-          ThreadReadStateRow,
-          PrefetchHooks Function()
-        > {
-  $$ThreadReadStatesTableTableManager(
-    _$AppDatabase db,
-    $ThreadReadStatesTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$ThreadReadStatesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ThreadReadStatesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ThreadReadStatesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> requestId = const Value.absent(),
-                Value<DateTime> lastViewedAt = const Value.absent(),
-              }) => ThreadReadStatesCompanion(
-                requestId: requestId,
-                lastViewedAt: lastViewedAt,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> requestId = const Value.absent(),
-                required DateTime lastViewedAt,
-              }) => ThreadReadStatesCompanion.insert(
-                requestId: requestId,
-                lastViewedAt: lastViewedAt,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$ThreadReadStatesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $ThreadReadStatesTable,
-      ThreadReadStateRow,
-      $$ThreadReadStatesTableFilterComposer,
-      $$ThreadReadStatesTableOrderingComposer,
-      $$ThreadReadStatesTableAnnotationComposer,
-      $$ThreadReadStatesTableCreateCompanionBuilder,
-      $$ThreadReadStatesTableUpdateCompanionBuilder,
-      (
-        ThreadReadStateRow,
-        BaseReferences<
-          _$AppDatabase,
-          $ThreadReadStatesTable,
-          ThreadReadStateRow
-        >,
-      ),
-      ThreadReadStateRow,
-      PrefetchHooks Function()
-    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4223,6 +3929,4 @@ class $AppDatabaseManager {
       $$ForumPostsTableTableManager(_db, _db.forumPosts);
   $$ProfilesTableTableManager get profiles =>
       $$ProfilesTableTableManager(_db, _db.profiles);
-  $$ThreadReadStatesTableTableManager get threadReadStates =>
-      $$ThreadReadStatesTableTableManager(_db, _db.threadReadStates);
 }

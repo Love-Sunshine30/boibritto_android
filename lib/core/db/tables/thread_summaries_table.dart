@@ -8,6 +8,7 @@ class ThreadSummaries extends Table {
   TextColumn get otherParticipantName => text().nullable()();
   TextColumn get lastMessagePreview => text()();
   DateTimeColumn get lastMessageAt => dateTime()();
+  IntColumn get unreadCount => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {requestId};

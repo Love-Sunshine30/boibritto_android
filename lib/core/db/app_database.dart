@@ -9,13 +9,12 @@ import 'tables/books_table.dart';
 import 'tables/forum_posts_table.dart';
 import 'tables/profile_table.dart';
 import 'tables/requests_table.dart';
-import 'tables/thread_read_states_table.dart';
 import 'tables/thread_summaries_table.dart';
 
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [Books, Requests, ThreadSummaries, ForumPosts, Profiles, ThreadReadStates],
+  tables: [Books, Requests, ThreadSummaries, ForumPosts, Profiles],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -23,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -37,7 +36,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 7) {
             await m.addColumn(threadSummaries, threadSummaries.otherParticipantId);
           }
-          if (from < 8) await m.createTable(threadReadStates);
+          if (from < 9) {
+            // thread_summaries now caches the server's unread_count
+            await m.addColumn(threadSummaries, threadSummaries.unreadCount);
+            // read state is server-side now; IF EXISTS makes this safe on any install
+            await m.deleteTable('thread_read_states');
+          }
         },
       );
 
@@ -50,7 +54,6 @@ class AppDatabase extends _$AppDatabase {
     await delete(profiles).go();
     await delete(requests).go();
     await delete(threadSummaries).go();
-    await delete(threadReadStates).go();
   }
 
   static QueryExecutor _openConnection() {

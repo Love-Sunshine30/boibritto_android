@@ -6,7 +6,7 @@ import '../../../../app/router/routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../application/thread_list_controller.dart';
-import '../../application/thread_read_states_controller.dart';
+
 
 class ThreadListScreen extends ConsumerWidget {
   const ThreadListScreen({super.key});
@@ -14,11 +14,6 @@ class ThreadListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(threadListControllerProvider);
-    final readStates = ref.watch(threadReadStatesProvider).when(
-          data: (m) => m,
-          loading: () => const <int, DateTime>{},
-          error: (_, __) => const <int, DateTime>{},
-        );
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -57,8 +52,7 @@ class ThreadListScreen extends ConsumerWidget {
               ),
               itemBuilder: (context, index) {
                 final t = threads[index];
-                final lastViewed = readStates[t.requestId];
-                final isUnread = lastViewed == null || t.lastMessageAt.isAfter(lastViewed);
+                final isUnread = t.unreadCount > 0;
 
                 return ListTile(
                   contentPadding:
@@ -97,13 +91,23 @@ class ThreadListScreen extends ConsumerWidget {
                           isUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  trailing: Text(
-                    _relativeTime(t.lastMessageAt),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: isUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                      fontWeight: isUnread ? FontWeight.w600 : FontWeight.normal,
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      _relativeTime(t.lastMessageAt),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: isUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: isUnread ? FontWeight.w600 : FontWeight.normal,
+                      ),
                     ),
-                  ),
+                    if (isUnread) ...[
+                      const SizedBox(height: 4),
+                      _UnreadBadge(count: t.unreadCount),
+                    ],
+                  ],
+                ),
                   onTap: () => context.push(AppRoutes.threadDetail(t.requestId)),
                 );
               },
@@ -120,5 +124,38 @@ class ThreadListScreen extends ConsumerWidget {
     if (diff.inHours < 1) return '${diff.inMinutes}m';
     if (diff.inDays < 1) return '${diff.inHours}h';
     return '${diff.inDays}d';
+  }
+}
+
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              count > 9 ? '9+' : '$count',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

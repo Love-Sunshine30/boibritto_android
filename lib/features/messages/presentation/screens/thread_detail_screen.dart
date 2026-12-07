@@ -11,7 +11,6 @@ import '../../application/thread_list_controller.dart';
 import '../widgets/date_separator.dart';
 import '../widgets/message_bubble.dart';
 import '../../data/messages_repository.dart';
-import '../../application/thread_read_states_controller.dart';
 
 class ThreadDetailScreen extends ConsumerStatefulWidget {
   const ThreadDetailScreen({super.key, required this.requestId});
@@ -27,17 +26,22 @@ class _ThreadDetailScreenState extends ConsumerState<ThreadDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {})); // live-enable send button
+    _controller.addListener(() => setState(() {}));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _markRead();
+    });
   }
 
-@override
-void dispose() {
-  _controller.dispose();
-  // Fire-and-forget — a local SQLite upsert, no need to await here.
-  ref.read(messagesRepositoryProvider).markThreadViewed(widget.requestId);
-  ref.invalidate(threadReadStatesProvider);
-  super.dispose();
-}
+  @override
+  void dispose() {
+    _controller.dispose();
+    _markRead(); // final reset on leaving, so the list ends up consistent
+    super.dispose();
+  }
+
+  void _markRead() {
+    ref.read(threadListControllerProvider.notifier).markRead(widget.requestId);
+  }
 
   Future<void> _send() async {
     final text = _controller.text;
@@ -90,6 +94,14 @@ void dispose() {
           loading: () => null,
           error: (_, __) => null,
         );
+
+    ref.listen(threadMessagesProvider(widget.requestId), (previous, next) {
+      final messages = next.value;
+      if (messages == null || messages.isEmpty) return;
+      if (messages.length == (previous?.value?.length ?? 0)) return;
+      if (messages.last.senderId != myId) _markRead();
+    });
+
     final composerState = ref.watch(composerControllerProvider(widget.requestId));
     final otherId = _otherId(ref, myId);
 

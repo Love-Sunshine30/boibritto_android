@@ -23,6 +23,7 @@ abstract class ApiEndpoints {
   // Messages
   static const threads = '/threads';
   static String threadMessages(int id) => '/threads/$id/messages';
+  static String threadRead(int id) => '/threads/$id/read';
 
   // Push
   static const pushSubscribe = '/push/subscribe';

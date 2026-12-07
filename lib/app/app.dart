@@ -12,6 +12,8 @@ import '../features/push/application/push_registration_controller.dart';
 import '../features/requests/application/incoming_requests_controller.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
+import '../features/requests/application/sent_requests_controller.dart';
+import '../features/requests/application/request_detail_controller.dart';
 
 class BoibrittoApp extends ConsumerStatefulWidget {
   const BoibrittoApp({super.key});
@@ -90,15 +92,12 @@ class _BoibrittoAppState extends ConsumerState<BoibrittoApp>
     _refreshHomeActivity();
   }
 
-  void _refreshHomeActivity() {
-    ref.invalidate(
-      incomingRequestsControllerProvider,
-    );
-
-    ref.invalidate(
-      threadListControllerProvider,
-    );
-  }
+ void _refreshHomeActivity() {
+  ref.invalidate(incomingRequestsControllerProvider);
+  ref.invalidate(sentRequestsControllerProvider);
+  ref.invalidate(requestDetailControllerProvider); // family: invalidates every open instance
+  ref.invalidate(threadListControllerProvider);
+}
 
   void _onForegroundMessage(
     RemoteMessage message,

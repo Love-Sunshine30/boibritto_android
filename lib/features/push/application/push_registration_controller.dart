@@ -38,26 +38,37 @@ class PushRegistrationController {
     }
   }
 
+  String? _lastSubscribedToken;
+  DateTime? _lastSubscribedAt;
+  static const _resubscribeAfter = Duration(hours: 1);
+
   Future<void> _subscribe(String token) async {
     if (_subscribing) return;
+    final recent = _lastSubscribedToken == token &&
+        _lastSubscribedAt != null &&
+        DateTime.now().difference(_lastSubscribedAt!) < _resubscribeAfter;
+    if (recent) return;
+
     _subscribing = true;
     try {
-      final storage = _ref.read(tokenStorageProvider);
-      final cached = await storage.readCachedFcmToken();
-      if (cached == token) return; // already registered with this token
-
       await _ref.read(pushRepositoryProvider).subscribe(token);
-      await storage.writeCachedFcmToken(token);
+      _lastSubscribedToken = token;
+      _lastSubscribedAt = DateTime.now();
+      // Still cached so sign-out knows which token to unsubscribe.
+      await _ref.read(tokenStorageProvider).writeCachedFcmToken(token);
     } catch (_) {
-      // Best-effort — will retry on next register()/rotation.
+      // Best-effort — retried on the next register()/rotation.
     } finally {
       _subscribing = false;
     }
-  }
+}
 
   StreamSubscription<String>? _tokenRefreshListener;
 
   Future<void> unregister() async {
+    _lastSubscribedToken = null; // a different user signing in on this device must re-register
+    _lastSubscribedAt = null;
+    
     final storage = _ref.read(tokenStorageProvider);
     final cached = await storage.readCachedFcmToken();
     if (cached != null) {

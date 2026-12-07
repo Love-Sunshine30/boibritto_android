@@ -18,11 +18,11 @@ class AppConfig {
     switch (flavor) {
       case Flavor.dev:
         // emulator talking to a backend running on your host machine).
-        return AppConfig._(flavor, 'https://sherlock-1.tail557861.ts.net/api/v1');
+        return AppConfig._(flavor, 'https://api.boibritto.com/api/v1');
       case Flavor.staging:
-        return AppConfig._(flavor, 'https://staging-api.boibritto.app/api/v1');
+        return AppConfig._(flavor, 'https://api.boibritto.com/api/v1');
       case Flavor.prod:
-        return AppConfig._(flavor, 'https://api.boibritto.app/api/v1');
+        return AppConfig._(flavor, 'https://api.boibritto.com/api/v1');
     }
   }
 }
