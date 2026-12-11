@@ -16,13 +16,18 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 /// push_registration_controller.dart + TokenStorage).
 class FcmService {
   FcmService(this._messaging);
+
   final FirebaseMessaging _messaging;
+
+  static const _webVapidKey =
+      'BGR5QsgNOLDdCLjZRAxE0Z6jZ-9RKvaTnmHjhgjkkcY6a-_rF1CXOtflvBTVR4pjmIuxtAVQkvffQAMgPTVvPsE'; // public key, safe to commit
 
   Future<void> requestPermission() async {
     await _messaging.requestPermission(alert: true, badge: true, sound: true);
   }
 
-  Future<String?> getToken() => _messaging.getToken();
+  Future<String?> getToken() =>
+      _messaging.getToken(vapidKey: kIsWeb ? _webVapidKey : null);
 
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
@@ -31,7 +36,8 @@ class FcmService {
 
   /// Fires when the user taps a notification and the app was backgrounded
   /// (not terminated).
-  Stream<RemoteMessage> get onMessageOpenedApp => FirebaseMessaging.onMessageOpenedApp;
+  Stream<RemoteMessage> get onMessageOpenedApp =>
+      FirebaseMessaging.onMessageOpenedApp;
 
   /// The message that launched the app from a terminated state, if any —
   /// checked once at startup.

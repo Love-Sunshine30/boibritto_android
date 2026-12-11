@@ -1,9 +1,6 @@
-import 'dart:io';
 
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import 'tables/books_table.dart';
 import 'tables/forum_posts_table.dart';
@@ -57,10 +54,12 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static QueryExecutor _openConnection() {
-    return LazyDatabase(() async {
-      final dbFolder = await getApplicationDocumentsDirectory();
-      final file = File(p.join(dbFolder.path, 'boibritto.sqlite'));
-      return NativeDatabase.createInBackground(file);
-    });
+  return driftDatabase(
+    name: 'boibritto', // same file name as today (boibritto.sqlite), so Android installs keep their data
+    web: DriftWebOptions(
+      sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+      driftWorker: Uri.parse('drift_worker.js'),
+    ),
+  );
   }
 }
