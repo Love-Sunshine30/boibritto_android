@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:flutter/foundation.dart';   
 import '../../../core/errors/failure.dart';
 import '../../books/application/book_detail_controller.dart';
 import '../../books/application/book_feed_controller.dart';
@@ -50,8 +50,10 @@ class RequestActionController extends Notifier<RequestActionState> {
       ref.invalidate(ownProfileControllerProvider);
       state = state.copyWith(submitting: false);
       return true;
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('RequestActionController error: $e\n$st');
       final failure = Failure.from(e);
+      debugPrint('Mapped failure: $failure');
       state = state.copyWith(
         submitting: false,
         errorMessage: (failure is ConflictFailure || failure is ValidationFailure)
