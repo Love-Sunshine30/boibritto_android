@@ -5,15 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
+import '../../../requests/application/incoming_requests_controller.dart';
+import '../../../requests/application/sent_requests_controller.dart';
 import '../../application/thread_list_controller.dart';
-
+import '../../application/visible_threads_provider.dart';
 
 class ThreadListScreen extends ConsumerWidget {
   const ThreadListScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(threadListControllerProvider);
+    final async = ref.watch(visibleThreadsProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -42,7 +44,13 @@ class ThreadListScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            onRefresh: () => ref.read(threadListControllerProvider.notifier).refresh(),
+            // Request lists refresh too, since they decide which threads
+            // count as returned.
+            onRefresh: () => Future.wait([
+              ref.read(threadListControllerProvider.notifier).refresh(),
+              ref.read(sentRequestsControllerProvider.notifier).refresh(),
+              ref.read(incomingRequestsControllerProvider.notifier).refresh(),
+            ]),
             child: ListView.separated(
               itemCount: threads.length,
               separatorBuilder: (_, __) => Divider(
@@ -91,23 +99,25 @@ class ThreadListScreen extends ConsumerWidget {
                           isUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      _relativeTime(t.lastMessageAt),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: isUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                        fontWeight: isUnread ? FontWeight.w600 : FontWeight.normal,
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        _relativeTime(t.lastMessageAt),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: isUnread
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                          fontWeight: isUnread ? FontWeight.w600 : FontWeight.normal,
+                        ),
                       ),
-                    ),
-                    if (isUnread) ...[
-                      const SizedBox(height: 4),
-                      _UnreadBadge(count: t.unreadCount),
+                      if (isUnread) ...[
+                        const SizedBox(height: 4),
+                        _UnreadBadge(count: t.unreadCount),
+                      ],
                     ],
-                  ],
-                ),
+                  ),
                   onTap: () => context.push(AppRoutes.threadDetail(t.requestId)),
                 );
               },

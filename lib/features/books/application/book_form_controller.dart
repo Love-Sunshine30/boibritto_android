@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/failure.dart';
@@ -38,9 +40,6 @@ class BookFormController extends Notifier<BookFormState> {
             description: description,
             coverUrl: coverUrl,
           );
-      // The repository already upserted this book into Drift, but the
-      // feed's in-memory list and My Shelf's cached profile won't include
-      // it until refetched — invalidate both so it appears immediately.
       ref.invalidate(bookFeedControllerProvider);
       ref.invalidate(ownProfileControllerProvider);
     });
@@ -71,6 +70,21 @@ class BookFormController extends Notifier<BookFormState> {
     });
   }
 
+  Future<bool> delete(int bookId) {
+    return _run(() async {
+      await ref.read(booksRepositoryProvider).delete(bookId);
+      ref.invalidate(bookFeedControllerProvider);
+      // The detail provider for this id is deliberately NOT invalidated:
+      // BookDetailScreen is still mounted until the caller pops it, and a
+      // refetch of a just-deleted book would flash a 404 on screen.
+      //
+      // refresh() (not invalidate) keeps My Shelf's current books on
+      // screen until the fresh list arrives; fire-and-forget since the
+      // delete itself has already succeeded.
+      unawaited(ref.read(ownProfileControllerProvider.notifier).refresh());
+    });
+  }
+
   Future<bool> _run(Future<void> Function() action) async {
     state = state.copyWith(submitting: true, errorMessage: null);
     try {
@@ -78,15 +92,19 @@ class BookFormController extends Notifier<BookFormState> {
       state = state.copyWith(submitting: false);
       return true;
     } catch (e) {
-      final failure = Failure.from(e);
-      state = state.copyWith(
-        submitting: false,
-        errorMessage: failure is ValidationFailure
-            ? failure.message
-            : 'Something went wrong. Please try again.',
-      );
+      state = state.copyWith(submitting: false, errorMessage: _messageFor(e));
       return false;
     }
+  }
+
+  String _messageFor(Object error) {
+    return switch (Failure.from(error)) {
+      ValidationFailure(:final message) => message,
+      ConflictFailure(:final message) => message,
+      ForbiddenFailure() => "You don't have permission to do that.",
+      NotFoundFailure() => 'This book no longer exists.',
+      _ => 'Something went wrong. Please try again.',
+    };
   }
 }
 

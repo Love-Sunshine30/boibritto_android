@@ -34,13 +34,14 @@ class RequestDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Request')),
       body: requestAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text("Couldn't load this request: $err")),
         data: (request) {
           final isOwner = myId != null && myId == request.ownerId;
           final isRequester = myId != null && myId == request.requesterId;
           final canMessage =
-              request.status != RequestStatus.pending && request.status != RequestStatus.rejected;
+              request.status != RequestStatus.pending && request.status != RequestStatus.rejected && request.status != RequestStatus.returned;
           final book = ref.watch(bookDetailControllerProvider(request.bookId)).when(
                 data: (b) => b,
                 loading: () => null,

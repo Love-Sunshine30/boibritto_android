@@ -10,6 +10,7 @@ import '../../../../core/widgets/status_pill.dart';
 import '../../../profile/application/own_profile_controller.dart';
 import '../../../requests/application/request_to_borrow_controller.dart';
 import '../../application/book_detail_controller.dart';
+import '../../application/book_form_controller.dart';
 
 class BookDetailScreen extends ConsumerWidget {
   const BookDetailScreen({super.key, required this.bookId});
@@ -50,8 +51,43 @@ class BookDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this listing?'),
+        content: Text('"$title" will be permanently removed. This can\'t be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await ref.read(bookFormControllerProvider.notifier).delete(bookId);
+    if (!context.mounted) return;
+
+    if (ok) {
+      context.go(AppRoutes.books);
+      messenger.showSnackBar(const SnackBar(content: Text('Listing deleted')));
+    } else {
+      final message = ref.read(bookFormControllerProvider).errorMessage;
+      if (message != null) messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     final bookAsync = ref.watch(bookDetailControllerProvider(bookId));
     final ownProfile = ref.watch(ownProfileControllerProvider).when(
           data: (p) => p,
@@ -59,24 +95,40 @@ class BookDetailScreen extends ConsumerWidget {
           error: (_, __) => null,
         );
     final requestState = ref.watch(requestToBorrowControllerProvider);
+    final deleting = ref.watch(bookFormControllerProvider).submitting;
+
+    final loadedBook = bookAsync.when(
+      data: (b) => b,
+      loading: () => null,
+      error: (_, __) => null,
+    );
+    final isOwner =
+        loadedBook != null && ownProfile != null && ownProfile.user.id == loadedBook.ownerId;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book')),
+      appBar: AppBar(
+        title: const Text('Book'),
+        actions: [
+          if (isOwner)
+            IconButton(
+              icon: Icon(
+                Icons.delete_outline,
+                color: deleting ? null : theme.colorScheme.error,
+              ),
+              tooltip: 'Delete listing',
+              onPressed: deleting ? null : () => _confirmDelete(context, ref, loadedBook.title),
+            ),
+        ],
+      ),
       body: bookAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text("Couldn't load this book: $err")),
         data: (book) {
-          final isOwner = ownProfile != null && ownProfile.user.id == book.ownerId;
-          final theme = Theme.of(context);
-
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Compact header: thumbnail + metadata side by side, not a
-                // full-width hero image — keeps actions reachable without
-                // scrolling.
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -132,10 +184,6 @@ class BookDetailScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-
-                // Actions — right below the header, before anything else,
-                // so the primary thing you can *do* here never requires
-                // scrolling.
                 if (isOwner)
                   Row(
                     children: [
@@ -183,7 +231,6 @@ class BookDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-
                 const SizedBox(height: AppSpacing.lg),
                 InkWell(
                   borderRadius: BorderRadius.circular(12),
@@ -213,7 +260,6 @@ class BookDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: AppSpacing.lg),
                 Divider(color: theme.colorScheme.outlineVariant),
                 const SizedBox(height: AppSpacing.lg),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_spacing.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
@@ -26,6 +27,21 @@ class AppTheme {
     return base.copyWith(
       textTheme: AppTypography.textTheme(base.textTheme),
       extensions: [AppStatusColors.fromScheme(scheme)],
-    );
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.primary,
+        contentTextStyle:
+          base.textTheme.bodyMedium?.copyWith(color: scheme.onPrimary),
+      actionTextColor: scheme.primaryContainer,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      insetPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+    ),
+  );
   }
 }
